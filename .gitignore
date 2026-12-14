@@ -1,0 +1,9 @@
+data/raw/
+__pycache__/
+*.pyc
+.impeccable/review/
+node_modules/
+.DS_Store
+data/params/
+data/schedule.json
+data/actuals.json
