@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFL quarterback rankings, with the noise taken out</title>
+<meta name="description" content="Every NFL quarterback's EPA per dropback, adjusted for the defences faced and shrunk toward what his history says, with honest ranges. Tested on predicting the second half of each season.">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <div class="wrap bar-inner">
+    <a class="brand" href="#top">NFL QB rankings</a>
+    <nav aria-label="Sections">
+      <a href="#rankings">Rankings</a>
+      <a href="#compare">Compare</a>
+      <a href="#samples">Sample size</a>
+      <a href="#method">How it works</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="intro wrap" id="top">
+    <div class="intro-text">
+      <h1>Quarterback rankings, with the noise taken out</h1>
+      <p class="lede" data-fill="lede">A few hundred dropbacks is a small sample. These ratings adjust each quarterback's EPA per dropback for the defences he faced and pull it toward what his history says, by as much as the sample size warrants.</p>
+      <p class="intro-actions"><a class="button" href="#rankings">See the rankings</a> <a class="text-link" href="https://github.com/CadenAP210/nfl_qb_rankings">Source on GitHub</a></p>
+    </div>
+    <figure class="scorecard" aria-labelledby="scorecard-title">
+      <figcaption id="scorecard-title">
+        <span class="sc-title">Predicting each quarterback's second half</span>
+        <span class="sc-sub" data-fill="scope">Loading…</span>
+      </figcaption>
+      <table class="sc-table">
+        <thead><tr><th scope="col">Method, using the first half</th><th scope="col">Typical miss</th></tr></thead>
+        <tbody data-fill="scorecard"></tbody>
+      </table>
+      <p class="sc-note" data-fill="scorecard-note"></p>
+    </figure>
+  </section>
+
+  <section class="band" id="rankings" aria-labelledby="rank-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="rank-h" data-fill="rank-title">Rankings</h2>
+        <p class="section-lede" data-fill="rank-lede"></p>
+      </div>
+      <div class="controls">
+        <label class="inline-select">Season <select id="season"></select></label>
+        <div class="field">
+          <span class="field-label" id="sort-h">Order by</span>
+          <div class="seg" role="radiogroup" aria-labelledby="sort-h">
+            <label><input type="radio" name="sort" value="mean" checked><span>Rating</span></label><label><input type="radio" name="sort" value="raw"><span>Raw EPA</span></label>
+          </div>
+        </div>
+        <label class="check"><input type="checkbox" id="backups"> Include quarterbacks under <span data-fill="min-db">150</span> dropbacks</label>
+      </div>
+      <p class="legend"><span><i class="sw sw-model"></i>Rating, with the range it likely falls in (80%)</span><span><i class="sw sw-raw"></i>Raw EPA per dropback</span></p>
+      <div class="forest" id="forest" role="table" aria-label="Quarterback ratings"></div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="qb" aria-labelledby="qb-h">
+    <div class="section-head">
+      <h2 id="qb-h" data-fill="qb-title">One quarterback</h2>
+      <p class="section-lede">Pick a row above, or choose here. The left chart rebuilds the rating after every week of the season; the right shows each season of his career.</p>
+    </div>
+    <label class="inline-select">Quarterback <select id="qb-pick"></select></label>
+    <div class="grid-2">
+      <figure class="panel">
+        <figcaption><h3 data-fill="week-title">Week by week</h3><p data-fill="week-note"></p></figcaption>
+        <div class="chart" id="weekly" role="img"></div>
+        <p class="legend"><span><i class="sw sw-model"></i>Rating and 80% range</span><span><i class="sw sw-raw"></i>Raw EPA per dropback to date</span></p>
+      </figure>
+      <figure class="panel">
+        <figcaption><h3>Career</h3><p>Season ratings since 1999, with the 80% range. Seasons with fewer than <span data-fill="min-list">100</span> dropbacks are left out.</p></figcaption>
+        <div class="chart" id="career" role="img"></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band" id="compare" aria-labelledby="cmp-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="cmp-h">Who's better?</h2>
+        <p class="section-lede">Two ratings with overlapping ranges can still be told apart, just not with certainty. This turns the gap into a chance.</p>
+      </div>
+      <div class="compare">
+        <label class="inline-select">First quarterback <select id="cmp-a"></select></label>
+        <label class="inline-select">Second quarterback <select id="cmp-b"></select></label>
+      </div>
+      <p class="verdict" data-fill="cmp-verdict" aria-live="polite"></p>
+      <p class="panel-note" data-fill="cmp-note"></p>
+    </div>
+  </section>
+
+  <section class="wrap section" id="samples" aria-labelledby="samp-h">
+    <div class="section-head">
+      <h2 id="samp-h">How much a sample is worth</h2>
+      <p class="section-lede" data-fill="samp-lede"></p>
+    </div>
+    <div class="grid-2">
+      <figure class="panel">
+        <figcaption><h3>Weight on this season's own numbers</h3><p>The rest of the rating comes from the prior: his past seasons, or the newcomer average if he has none.</p></figcaption>
+        <div class="chart" id="weight" role="img"></div>
+        <p class="legend"><span><i class="sw sw-model"></i>Newcomer</span><span><i class="sw sw-ink"></i>Starter with several seasons behind him</span></p>
+      </figure>
+      <figure class="panel">
+        <figcaption><h3>Typical miss on the second half, by first-half dropbacks</h3><p data-fill="bucket-note"></p></figcaption>
+        <div class="table-scroll" data-fill="buckets"></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band prose" id="method" aria-labelledby="method-h">
+    <div class="wrap">
+      <h2 id="method-h">How it works</h2>
+      <div class="method-grid">
+        <div>
+          <h3>The measure</h3>
+          <p>Every dropback (passes, sacks and scrambles, but not spikes) is worth some expected points added, from nflverse's play-by-play. The rating is EPA per dropback above that season's league average, at a neutral site against an average defence. That makes seasons comparable even as the league's passing improves.</p>
+          <h3>The model</h3>
+          <p data-fill="method-model"></p>
+        </div>
+        <div>
+          <h3>The test</h3>
+          <p data-fill="method-test"></p>
+          <h3>What it can't separate</h3>
+          <ul>
+            <li>The quarterback from his line, receivers and play-caller. EPA per dropback is a team passing number with the quarterback at the centre.</li>
+            <li>Injuries and partial games, beyond what they do to the numbers.</li>
+            <li>Garbage time, which counts like any other snap.</li>
+          </ul>
+          <p class="small">Data: <a href="https://github.com/nflverse/nflverse-data">nflverse</a> play-by-play. For interest only; not betting advice.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <p data-fill="footer">NFL QB rankings</p>
+</footer>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+</body>
+</html>
