@@ -31,3 +31,9 @@ test("a late lead is nearly safe and a favourite starts ahead", () => {
   const dog = evaluate(model, { ...base, spread: -7 }).wp;
   assert.ok(fav > 0.6 && dog < 0.4);
 });
+
+test("a leader with the ball can run out the clock", () => {
+  const s = { ...base, qtr: 4, game_seconds: 54, half_seconds: 54, score_diff: 1, yardline_100: 69, home: 0 };
+  assert.ok(evaluate(model, { ...s, def_to: 0 }).wp > 0.97);
+  assert.ok(evaluate(model, { ...s, def_to: 3 }).wp > 0.9);
+});

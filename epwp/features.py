@@ -15,7 +15,7 @@ EP_NAMES = ["yardline", "half_time", "down1", "down2", "down3", "down4", "togo",
             "pos_to", "def_to", "home", "half_time_x_yardline"]
 WP_NAMES = ["ep", "score_diff", "game_time", "half_time", "second_half", "overtime", "spread_time",
             "diff_time_ratio", "lead_vs_clock", "down1", "down2", "down3", "down4", "togo", "yardline", "pos_to", "def_to", "home",
-            "receive_2h"]
+            "receive_2h", "kneel_margin"]
 
 
 def state_frame(p: pd.DataFrame) -> pd.DataFrame:
@@ -55,4 +55,17 @@ def wp_features(s: pd.DataFrame, ep: np.ndarray) -> np.ndarray:
         s["spread"] / 14 * decay, np.clip(sd / decay, -10, 10),
         np.clip(s["score_diff"] / (7 * np.sqrt(game_t + ot * 0.1 + 0.004)), -12, 12), d == 1, d == 2, d == 3, d == 4, togo / 10,
         s["yardline_100"] / 100, s["pos_to"].clip(0, 3) / 3, s["def_to"].clip(0, 3) / 3, s["home"], s["receive_2h"],
+        kneel_margin(s),
     ]).astype(float)
+
+
+def kneel_margin(s: pd.DataFrame) -> np.ndarray:
+    """Minutes the offence could still kneel off beyond what is left, if it leads in the 4th quarter.
+
+    Each remaining down burns about 40 seconds unless the defence stops the clock with a timeout.
+    Positive means the game can be run out; the networks can't learn that corner from so few plays alone."""
+    downs_left = 4 - s["down"].clip(1, 4) + 1
+    stops = np.minimum(s["def_to"].clip(0, 3), downs_left)
+    burn = 40 * (downs_left - stops) + 2 * stops
+    m = np.clip((burn - s["game_seconds"]) / 60, -3, 1)
+    return np.where((s["qtr"] == 4) & (s["score_diff"] > 0), m, -3.0)

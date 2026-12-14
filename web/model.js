@@ -24,8 +24,17 @@ export function wpFeatures(s, ep) {
     (s.spread / 14) * decay, Math.min(Math.max(sd / decay, -10), 10),
     Math.min(Math.max(s.score_diff / (7 * Math.sqrt(gameT + ot * 0.1 + 0.004)), -12), 12), +(d === 1), +(d === 2), +(d === 3), +(d === 4),
     togo / 10, s.yardline_100 / 100, Math.min(Math.max(s.pos_to, 0), 3) / 3, Math.min(Math.max(s.def_to, 0), 3) / 3,
-    s.home, s.receive_2h,
+    s.home, s.receive_2h, kneelMargin(s),
   ];
+}
+
+// Minutes the offence could still kneel off beyond what is left, if it leads in the 4th quarter.
+export function kneelMargin(s) {
+  if (!(s.qtr === 4 && s.score_diff > 0)) return -3;
+  const downsLeft = 4 - Math.min(Math.max(s.down, 1), 4) + 1;
+  const stops = Math.min(Math.min(Math.max(s.def_to, 0), 3), downsLeft);
+  const burn = 40 * (downsLeft - stops) + 2 * stops;
+  return Math.min(Math.max((burn - s.game_seconds) / 60, -3), 1);
 }
 
 function forward(layers, x) {
