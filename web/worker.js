@@ -1,25 +1,35 @@
 // Runs matchups off the main thread so the page stays responsive.
-import { buildModel, simulateMany } from "./engine.js";
+import { applyScenario, buildModel, simulateMany } from "./engine.js";
 
 let model = null;
 
 self.onmessage = async (e) => {
-  const { home, away, neutral, sims, seed } = e.data;
+  const { home, away, neutral, sims, seed, scenario } = e.data;
   try {
     if (!model) {
       const res = await fetch("data/params.json");
       if (!res.ok) throw new Error(`parameters failed to load (${res.status})`);
       model = buildModel(await res.json());
     }
-    // Run in chunks so progress can be reported.
+    const changed = applyScenario(model, scenario || {});
+    // With changes, the default lineup is simulated too, on the same random numbers, so the
+    // difference between the two runs is the effect of the changes rather than noise.
+    const runs = changed === model ? [changed] : [changed, model];
+    const total = sims * runs.length;
     const chunk = 1000;
-    const parts = [];
-    for (let done = 0; done < sims; done += chunk) {
-      const n = Math.min(chunk, sims - done);
-      parts.push(simulateMany(model, home, away, n, { seed: seed + done, neutral }));
-      self.postMessage({ progress: (done + n) / sims });
+    const results = [];
+    let done = 0;
+    for (const m of runs) {
+      const parts = [];
+      for (let k = 0; k < sims; k += chunk) {
+        const n = Math.min(chunk, sims - k);
+        parts.push(simulateMany(m, home, away, n, { seed: seed + k, neutral }));
+        done += n;
+        self.postMessage({ progress: done / total });
+      }
+      results.push(merge(parts));
     }
-    self.postMessage({ result: merge(parts) });
+    self.postMessage({ result: results[0], baseline: results[1] || null });
   } catch (err) {
     self.postMessage({ error: String(err.message || err) });
   }

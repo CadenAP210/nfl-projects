@@ -7,3 +7,4 @@ node_modules/
 data/params/
 data/schedule.json
 data/actuals.json
+data/gameinfo.json

@@ -82,15 +82,46 @@
     <div class="wrap">
       <div class="section-head">
         <h2 id="matchup-h">Run a matchup</h2>
-        <p class="section-lede">Pick any two teams. The simulations run in your browser on the same fitted parameters as this week's forecasts.</p>
+        <p class="section-lede">Pick any two teams. The simulations run in your browser on the same fitted parameters as this week's forecasts. Open <em>Lineups and weather</em> to rule players out, change a starting quarterback or set the conditions.</p>
       </div>
       <form class="matchup-form" id="matchup-form">
-        <label>Away team <select name="away" id="away" required></select></label>
-        <span class="at" aria-hidden="true">at</span>
-        <label>Home team <select name="home" id="home" required></select></label>
-        <label class="check"><input type="checkbox" name="neutral" id="neutral"> Neutral site</label>
-        <label>Games <select name="sims" id="sims"><option value="2000">2,000</option><option value="5000" selected>5,000</option><option value="10000">10,000</option></select></label>
-        <button class="button" type="submit" id="run">Simulate</button>
+        <div class="mf-row">
+          <label>Away team <select name="away" id="away" required></select></label>
+          <span class="at" aria-hidden="true">at</span>
+          <label>Home team <select name="home" id="home" required></select></label>
+          <label class="check"><input type="checkbox" name="neutral" id="neutral"> Neutral site</label>
+          <label>Games <select name="sims" id="sims"><option value="2000">2,000</option><option value="5000" selected>5,000</option><option value="10000">10,000</option></select></label>
+          <button class="button" type="submit" id="run">Simulate</button>
+        </div>
+        <details class="whatif" id="whatif">
+          <summary><span>Lineups and weather</span> <span class="whatif-count" id="whatif-count"></span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <div class="whatif-body">
+            <fieldset class="lineup" id="lineup-away"></fieldset>
+            <fieldset class="lineup" id="lineup-home"></fieldset>
+            <fieldset class="conditions" id="conditions">
+              <legend>Weather</legend>
+              <div class="seg" role="radiogroup" aria-label="Where the game is played">
+                <label><input type="radio" name="roof" value="average" checked><span>Average</span></label>
+                <label><input type="radio" name="roof" value="indoor"><span>Indoors</span></label>
+                <label><input type="radio" name="roof" value="outdoor"><span>Outdoors</span></label>
+              </div>
+              <div class="outdoor" id="outdoor" hidden>
+                <label class="range" for="temp"><span>Temperature</span><output id="temp-out" for="temp"></output></label>
+                <input type="range" id="temp" min="-5" max="100" step="1" value="50">
+                <label class="range" for="wind"><span>Wind</span><output id="wind-out" for="wind"></output></label>
+                <input type="range" id="wind" min="0" max="35" step="1" value="5">
+                <span class="field-label" id="precip-h">Precipitation</span>
+                <div class="seg" role="radiogroup" aria-labelledby="precip-h">
+                  <label><input type="radio" name="precip" value="none" checked><span>None</span></label>
+                  <label><input type="radio" name="precip" value="rain"><span>Rain</span></label>
+                  <label><input type="radio" name="precip" value="snow"><span>Snow</span></label>
+                </div>
+              </div>
+              <p class="cond-note" id="cond-note"></p>
+            </fieldset>
+          </div>
+          <p class="whatif-foot"><button type="button" class="link-button" id="whatif-reset">Reset lineups and weather</button></p>
+        </details>
       </form>
       <p class="form-status" id="matchup-status" role="status"></p>
       <div class="matchup-result" id="matchup-result" hidden></div>
@@ -109,10 +140,15 @@
       <div>
         <h3>Testing</h3>
         <p>For every game since 2023, the parameters were fitted using only plays from before that week and the game was simulated <span data-fill="bt-sims">2,000</span> times. Vegas numbers are the closing moneyline, with the bookmaker's margin removed, plus the closing spread and total from the nflverse schedule.</p>
+        <h3>Lineups and weather</h3>
+        <p>Quarterback effects come from refitting the pass models with a column for every quarterback with 150 or more dropbacks in the fitting window, beside the team columns. Everyone else shares one column, which stands in for an unlisted backup. Weather effects come from refitting the play-call, pass, yardage and field-goal models on every earlier season with columns for wind, cold, rain, snow and playing indoors, plus a column for each team in each season, so a cold-weather team's quality isn't mistaken for a cold-weather effect.</p>
+        <p>A change shifts the models by its difference from the default, so with no changes the tool matches the forecasts exactly. A receiver or runner who is out hands their targets or carries to teammates in proportion to their own shares. Beyond the teammates' own efficiency, the team's strength doesn't change.</p>
+        <p data-fill="informed-test"></p>
         <h3>What it doesn't know</h3>
         <ul>
-          <li>Injuries and roster news. A team's starter is whoever took the most snaps in its latest game, and usage shares come from recent games.</li>
-          <li>Weather, travel and rest.</li>
+          <li>Injuries and roster news, in the forecasts above. A team's starter is whoever took the most snaps in its latest game, and usage shares come from recent games. The matchup tool lets you change both.</li>
+          <li>Weather in the forecasts, which assume average conditions. The matchup tool can set it.</li>
+          <li>Injuries on defence or the offensive line, travel and rest.</li>
           <li>Anything about a player that hasn't shown up in recent play-by-play yet, such as a rookie's first start.</li>
         </ul>
         <p class="small">Data: <a href="https://github.com/nflverse">nflverse</a> play-by-play and schedules. Forecasts are for interest and are not betting advice.</p>

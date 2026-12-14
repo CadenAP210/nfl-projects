@@ -55,3 +55,46 @@ test("a player marked out gets no stats", () => {
   const r = simulateMany(m, A, B, 200, { seed: 2 });
   assert.ok(!r.players.some((p) => p.id === qbless.id && p.recYds.mean > 0));
 });
+
+// ------------------------------------------------ what-if scenarios
+import { applyScenario, fieldGoalProb, weatherVector } from "../web/engine.js";
+
+const HAS_ADJUST = !!P.adjust?.weather && !!P.adjust?.qb;
+
+test("an empty scenario is the default model, so forecasts are unchanged", () => {
+  assert.equal(applyScenario(model, {}), model);
+  assert.equal(applyScenario(model, { out: [], qb: { [A]: model.rosters[A].qb?.id }, weather: null }), model);
+});
+
+test("weather columns match the Python definition", () => {
+  assert.deepEqual(weatherVector({ indoor: true, wind: 30, temp: 10 }), [1, 0, 0, 0, 0]);
+  assert.deepEqual(weatherVector({ indoor: false, wind: 20, temp: 30, precip: "snow" }), [0, 2, 2, 0, 1]);
+  assert.deepEqual(weatherVector({ indoor: false, wind: 0, temp: 75, precip: "rain" }), [0, 0, 0, 1, 0]);
+});
+
+test("wind and rain lower scoring and field-goal odds", { skip: !HAS_ADJUST }, () => {
+  const storm = applyScenario(model, { weather: { indoor: false, temp: 35, wind: 25, precip: "rain" } });
+  const dome = applyScenario(model, { weather: { indoor: true } });
+  assert.ok(fieldGoalProb(P, 32, storm.adj.fg) < fieldGoalProb(P, 32) - 0.03);
+  let s = 0;
+  let d = 0;
+  for (let i = 0; i < 6; i++) {
+    s += simulateMany(storm, P.teams[i], P.teams[i + 10], 600, { seed: 5 + i }).totalMean;
+    d += simulateMany(dome, P.teams[i], P.teams[i + 10], 600, { seed: 5 + i }).totalMean;
+  }
+  assert.ok(s < d - 6, `storm ${s / 6} vs dome ${d / 6}`);
+});
+
+test("benching the starter for an unlisted backup hurts the team", { skip: !HAS_ADJUST }, () => {
+  // the team whose starter rates best against the backup column
+  const list = P.adjust.qb.list;
+  const team = P.teams.find((t) => list[model.rosters[t].qb?.id]?.dropbacks > 1500) || A;
+  const opp = team === A ? B : A;
+  const base = simulateMany(model, team, opp, 3000, { seed: 9 });
+  const m = applyScenario(model, { qb: { [team]: "backup" } });
+  const r = simulateMany(m, team, opp, 3000, { seed: 9 });
+  assert.ok(r.homeWin < base.homeWin - 0.03, `${team}: ${base.homeWin} -> ${r.homeWin}`);
+  assert.equal(m.rosters[team].qb.name, "Backup QB");
+  const starter = model.rosters[team].qb.id;
+  assert.ok(!m.rosters[team].rushes.some((p) => p.id === starter), "the benched starter keeps no carries");
+});

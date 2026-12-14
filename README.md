@@ -22,6 +22,20 @@ The simulator's average total was 0.2 points below the real one.
 
 Vegas is better on every measure, which is expected: the closing line prices in injuries, weather and news that the simulator never sees. The page shows the full breakdown by season, a calibration chart, and how often player stat ranges contain the real total.
 
+## Lineups and weather
+
+The matchup tool can rule receivers and runners out (their targets and carries go to teammates), change a team's starting quarterback (to a teammate, an unlisted backup, or a quarterback from another team) and set the weather (indoors, or outdoors with temperature, wind and rain or snow). It simulates the default lineup on the same random numbers and shows the difference.
+
+Quarterback effects come from the pass models refitted with a column per quarterback; weather effects come from every earlier season with team-season columns so geography isn't mistaken for weather (`nflsim/adjust.py`). To test them, the backtest runs every game a second time with its real starting quarterbacks and kickoff weather filled in:
+
+| Games | Brier score | Winner picked | Total points error |
+|---|---|---|---|
+| All 1,061 | 0.222 → 0.220 | 63.6% → 65.1% | 10.61 → 10.40 |
+| 268 with a different starting QB than the default | 0.235 → 0.222 | 59.9% → 64.8% | 10.26 → 9.91 |
+| 115 with wind of 15 mph or more, rain or snow | 0.221 → 0.217 | 64.3% → 65.2% | 11.75 → 10.54 |
+
+The quarterback effects are on the conservative side: benching a starter for an unlisted backup moves the margin by about 3 to 7 points, less than markets usually move for an elite quarterback, because the regularised fit shares credit between the quarterback and his team.
+
 ## How it works
 
 **Fitting (Python, `nflsim/`).** Each weekly cutoff fits on the last three seasons of plays, each weighted by `0.5 ** (weeks_ago / 12)`:
@@ -39,7 +53,7 @@ A parity test checks that the JavaScript features and probabilities match the Py
 
 ## Limits
 
-- No injury or roster news beyond what recent usage shows; no weather, travel or rest.
+- The weekly forecasts know no injury news beyond recent usage and assume average weather; the matchup tool can set both. No defensive or offensive-line injuries, travel or rest.
 - Week 1 forecasts use the previous season's rosters and usage.
 - Team effects are regularised; strengths are tuned on 2021 and 2022, before the backtest window.
 

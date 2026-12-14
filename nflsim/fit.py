@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression, Ridge
 
+from .adjust import fit_qbs
 from .features import (
     CALL_FEATURES, FOURTH_CLASSES, FOURTH_FEATURES, PASS_CLASSES, PASS_FEATURES, global_week, situation,
 )
@@ -343,8 +344,11 @@ def fit_players(sc, teams, cutoff_gw):
     return out
 
 
-def fit_params(pbp: pd.DataFrame, season: int, week: int, half_life: float = HALF_LIFE) -> dict:
-    """Fit on all plays up to and including (season, week). Predicts week+1 onwards."""
+def fit_params(pbp: pd.DataFrame, season: int, week: int, half_life: float = HALF_LIFE, weather: dict | None = None) -> dict:
+    """Fit on all plays up to and including (season, week). Predicts week+1 onwards.
+
+    `weather` is a fit from nflsim.adjust.fit_weather (on earlier seasons only), passed in because
+    it is shared by every cutoff in a season."""
     cutoff_gw = int(global_week(season, week))
     p = pbp[(pbp["gw"] <= cutoff_gw) & (pbp["gw"] > cutoff_gw - 3 * 30)]
     w = pd.Series(_weights(p["gw"].to_numpy(), cutoff_gw, half_life), index=p.index)
@@ -369,4 +373,19 @@ def fit_params(pbp: pd.DataFrame, season: int, week: int, half_life: float = HAL
         "clock": fit_clock(p, cutoff_gw),
         "tables": fit_tables(sc, p),
         "players": fit_players(sc, teams, cutoff_gw),
+        "adjust": fit_adjust(pbp, season, week, half_life, weather),
     }
+
+
+def fit_adjust(pbp: pd.DataFrame, season: int, week: int, half_life: float = HALF_LIFE, weather: dict | None = None) -> dict:
+    """Quarterback and weather effects for the what-if controls (see nflsim/adjust.py)."""
+    cutoff_gw = int(global_week(season, week))
+    p = pbp[(pbp["gw"] <= cutoff_gw) & (pbp["gw"] > cutoff_gw - 3 * 30)]
+    w = pd.Series(_weights(p["gw"].to_numpy(), cutoff_gw, half_life), index=p.index)
+    sc = p[p["scrimmage"]]
+    teams = sorted(set(sc.loc[sc["gw"] > cutoff_gw - 30, "posteam"].dropna()))
+    sc = sc[sc["posteam"].isin(teams) & sc["defteam"].isin(teams)]
+    out = {"qb": fit_qbs(sc, teams, w, cutoff_gw, REG)}
+    if weather is not None:
+        out["weather"] = weather
+    return out

@@ -44,3 +44,27 @@ def test_fit_is_sane():
     for t, r in params["players"].items():
         assert r["qb"] is not None, t
         assert sum(x["share"] for x in r["targets"]) == pytest.approx(1, abs=2e-3)  # shares are rounded to 4 places
+
+
+def test_weather_features_match_engine():
+    from nflsim.adjust import weather_features
+    x = weather_features([True, False, False], [10, 30, 75], [30, 20, 0], [0, 0, 1], [0, 1, 0])
+    # same cases as tests/engine.test.mjs "weather columns match the Python definition"
+    assert x.tolist() == [[1, 0, 0, 0, 0], [0, 2, 2, 0, 1], [0, 0, 0, 1, 0]]
+
+
+def test_game_weather_reads_the_text_report():
+    from nflsim.adjust import game_weather
+    p = pd.DataFrame({
+        "game_id": ["a", "b", "c", "d"],
+        "roof": ["outdoors", "outdoors", "dome", "outdoors"],
+        "temp": [np.nan, 40, np.nan, 60],
+        "wind": [np.nan, 12, np.nan, 3],
+        "weather": ["Rain Temp: 48° F, Humidity: 90%, Wind: NW 14 mph", "Light Snow Temp: 40° F",
+                    "Temp: ° F, Wind: mph", "Cloudy, chance of rain Temp: 60° F"],
+    })
+    g = game_weather(p)
+    assert g.loc["a", "temp"] == 48 and g.loc["a", "wind"] == 14 and g.loc["a", "rain"]
+    assert g.loc["b", "snow"] and not g.loc["b", "rain"]
+    assert g.loc["c", "indoor"] and g.loc["c", "known"]
+    assert not g.loc["d", "rain"]  # a forecast "chance of rain" is not rain

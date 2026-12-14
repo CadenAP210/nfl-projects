@@ -145,6 +145,25 @@ function renderSeasons(bt) {
     `</tbody></table><p class="table-note">Winner and Brier columns cover the ${int(bt.summary.overall.head.games)} games with a closing moneyline; ties are left out.</p>`;
 }
 
+// The backtest rerun with each game's real starting quarterbacks and weather filled in.
+function renderInformed(inf) {
+  const node = fill("informed-test");
+  if (!inf) {
+    node.remove();
+    return;
+  }
+  const change = (a, b, d) => (a.toFixed(d) === b.toFixed(d) ? `stayed at ${a.toFixed(d)}` : `went from ${a.toFixed(d)} to ${b.toFixed(d)}`);
+  const q = inf.qbChanged;
+  const w = inf.badWeather;
+  node.textContent =
+    `To test these controls, the backtest was run a second time with each game's real starting quarterbacks and kickoff weather filled in. ` +
+    `Across all ${int(inf.all.default.games)} games the Brier score ${change(inf.all.default.sim.brier, inf.all.informed.sim.brier, 3)}. ` +
+    `In the ${int(q.default.games)} games where a team started a different quarterback from the default, it ${change(q.default.sim.brier, q.informed.sim.brier, 3)}, ` +
+    `and the margin error ${change(q.default.spread.simMae, q.informed.spread.simMae, 2)} points. ` +
+    `In the ${int(w.default.games)} games with wind of 15 mph or more, rain or snow, the total-points error ${change(w.default.totals.simMae, w.informed.totals.simMae, 2)} points ` +
+    `and the average total ${change(w.default.totals.simBias, w.informed.totals.simBias, 1)} points against the real one.`;
+}
+
 function renderCoverage(cov) {
   const items = [["Passing yards", cov.passYds], ["Rushing yards", cov.rushYds], ["Receiving yards", cov.recYds]];
   fill("coverage").innerHTML =
@@ -306,7 +325,9 @@ function renderWeek(wk) {
           `<p class="legend"><span><i style="background:var(--sim)"></i>Simulated games</span>${g.vegas.spread != null ? `<span><i style="background:var(--vegas)"></i>Vegas spread</span>` : ""}${g.played ? `<span><i style="background:var(--ink)"></i>Final score</span>` : ""}</p>`,
         );
         const right = document.createElement("div");
-        right.innerHTML = `<h4>Player projections</h4><p class="detail-note">Median and 10th to 90th percentile across the simulations.</p>${playerTable(g.players, g.home, g.away)}`;
+        right.innerHTML = `<h4>Player projections</h4><p class="detail-note">Median and 10th to 90th percentile across the simulations.</p>${playerTable(g.players, g.home, g.away)}` +
+          `<p class="detail-actions"><button type="button" class="link-button">Change lineups or weather for this game</button></p>`;
+        $(".detail-actions button", right).addEventListener("click", () => window.adjustGame?.(g));
         detail.append(left, right);
       }
     });
@@ -314,6 +335,128 @@ function renderWeek(wk) {
 }
 
 // ------------------------------------------------------------------ matchup
+
+// What-if state: players ruled out (by team), changed starting quarterbacks, and the weather.
+const whatIf = { out: {}, qb: {}, weather: null };
+let PARAMS = null;
+
+const usageText = (p) =>
+  [p.tg >= 0.01 ? `${pct(p.tg)} of targets` : "", p.ru >= 0.01 ? `${pct(p.ru)} of carries` : ""].filter(Boolean).join(", ");
+
+function skillPlayers(team) {
+  const r = PARAMS?.players?.[team];
+  if (!r) return [];
+  const byId = new Map();
+  for (const t of r.targets) byId.set(t.id, { id: t.id, name: t.name, tg: t.share, ru: 0 });
+  for (const x of r.rushes) {
+    const p = byId.get(x.id) || { id: x.id, name: x.name, tg: 0, ru: 0 };
+    p.ru = x.share;
+    byId.set(x.id, p);
+  }
+  return [...byId.values()]
+    .filter((p) => p.id !== r.qb?.id && Math.max(p.tg, p.ru) >= 0.03)
+    .sort((a, b) => Math.max(b.tg, b.ru) - Math.max(a.tg, a.ru))
+    .slice(0, 9);
+}
+
+function qbOptions(team) {
+  const list = PARAMS?.adjust?.qb?.list || {};
+  const starter = PARAMS?.players?.[team]?.qb;
+  const own = Object.entries(list)
+    .filter(([id, q]) => q.team === team && id !== starter?.id)
+    .sort((a, b) => b[1].dropbacks - a[1].dropbacks);
+  const others = Object.entries(list)
+    .filter(([id, q]) => q.team !== team && id !== starter?.id && q.lastWeek <= 45)
+    .sort((a, b) => a[1].team.localeCompare(b[1].team) || a[1].name.localeCompare(b[1].name));
+  const opt = (id, label) => `<option value="${esc(id)}">${esc(label)}</option>`;
+  return (
+    (starter ? opt(starter.id, `${starter.name} (starter)`) : "") +
+    own.map(([id, q]) => opt(id, q.name)).join("") +
+    opt("backup", "Unlisted backup") +
+    (others.length ? `<optgroup label="Other teams">${others.map(([id, q]) => opt(id, `${q.name}, ${q.team}`)).join("")}</optgroup>` : "")
+  );
+}
+
+function renderLineup(side, team) {
+  const box = $(`#lineup-${side}`);
+  const out = (whatIf.out[team] ||= new Set());
+  const players = skillPlayers(team);
+  const hasQb = !!PARAMS?.adjust?.qb;
+  box.innerHTML =
+    `<legend>${esc(teamName(team))} <small>${side === "home" ? "Home" : "Away"} lineup</small></legend>` +
+    (hasQb ? `<label class="field">Starting quarterback <select class="qb-select" data-team="${team}">${qbOptions(team)}</select></label>` : "") +
+    `<p class="plist-h">Playing<small>Uncheck anyone who is out. Their targets and carries go to teammates.</small></p>` +
+    `<div class="plist">` +
+    players
+      .map(
+        (p) =>
+          `<label class="player${out.has(p.id) ? " is-out" : ""}"><input type="checkbox" data-id="${esc(p.id)}" ${out.has(p.id) ? "" : "checked"}>` +
+          `<span class="p-name">${esc(p.name)}</span><span class="use">${out.has(p.id) ? "Out" : usageText(p)}</span></label>`,
+      )
+      .join("") +
+    `</div>`;
+  const sel = $(".qb-select", box);
+  if (sel) {
+    sel.value = whatIf.qb[team] || PARAMS.players[team]?.qb?.id || "backup";
+    sel.addEventListener("change", () => {
+      const starter = PARAMS.players[team]?.qb?.id;
+      if (sel.value === starter) delete whatIf.qb[team];
+      else whatIf.qb[team] = sel.value;
+      updateCount();
+    });
+  }
+  box.querySelectorAll(".player input").forEach((cb) => {
+    cb.addEventListener("change", () => {
+      const row = cb.closest(".player");
+      const p = players.find((x) => x.id === cb.dataset.id);
+      if (cb.checked) out.delete(p.id);
+      else out.add(p.id);
+      row.classList.toggle("is-out", !cb.checked);
+      $(".use", row).textContent = cb.checked ? usageText(p) : "Out";
+      updateCount();
+    });
+  });
+}
+
+function readWeather() {
+  const roof = $('input[name="roof"]:checked').value;
+  $("#outdoor").hidden = roof !== "outdoor";
+  $("#temp-out").textContent = `${$("#temp").value}°F`;
+  $("#wind-out").textContent = `${$("#wind").value} mph`;
+  if (roof === "average") whatIf.weather = null;
+  else if (roof === "indoor") whatIf.weather = { indoor: true };
+  else whatIf.weather = { indoor: false, temp: +$("#temp").value, wind: +$("#wind").value, precip: $('input[name="precip"]:checked').value };
+  const W = PARAMS?.adjust?.weather;
+  $("#cond-note").textContent = !W
+    ? "Weather effects are not in this parameter file."
+    : roof === "average"
+      ? `Average applies no weather effect: the forecast uses the mix of conditions the models were fitted on. Weather effects come from ${int(W.games)} games since 2016.`
+      : `Weather effects come from ${int(W.games)} games since 2016, ${int(W.rainGames)} of them in rain and ${int(W.snowGames)} in snow, so the snow effect is a rough one.`;
+  updateCount();
+}
+
+function changeCount() {
+  const outs = Object.values(whatIf.out).reduce((a, s) => a + s.size, 0);
+  return outs + Object.keys(whatIf.qb).length + (whatIf.weather ? 1 : 0);
+}
+
+function updateCount() {
+  const n = changeCount();
+  $("#whatif-count").textContent = n ? `${n} change${n === 1 ? "" : "s"}` : "";
+}
+
+function describeChanges(home, away) {
+  const lines = [];
+  for (const t of [away, home]) {
+    const qb = whatIf.qb[t];
+    if (qb) lines.push(`${t} starts ${qb === "backup" ? "an unlisted backup" : PARAMS.adjust.qb.list[qb]?.name || qb} at quarterback`);
+    const out = [...(whatIf.out[t] || [])].map((id) => skillPlayers(t).find((p) => p.id === id)?.name).filter(Boolean);
+    if (out.length) lines.push(`${t} without ${out.join(", ")}`);
+  }
+  const w = whatIf.weather;
+  if (w) lines.push(w.indoor ? "Indoors" : `Outdoors, ${w.temp}°F, ${w.wind} mph wind${w.precip === "none" ? "" : `, ${w.precip}`}`);
+  return lines;
+}
 
 function setupMatchup(wk) {
   const teams = Object.keys(TEAM_NAMES);
@@ -327,9 +470,53 @@ function setupMatchup(wk) {
   away.value = first ? first.away : "BUF";
   if (first?.neutral) $("#neutral").checked = true;
 
+  const resetTeam = (t) => {
+    delete whatIf.out[t];
+    delete whatIf.qb[t];
+  };
+  let current = { home: home.value, away: away.value };
+  const teamsChanged = () => {
+    for (const side of ["home", "away"]) {
+      const t = (side === "home" ? home : away).value;
+      if (t !== current[side]) {
+        if (current[side] !== (side === "home" ? away : home).value) resetTeam(current[side]);
+        current[side] = t;
+      }
+      renderLineup(side, t);
+    }
+    updateCount();
+  };
+  home.addEventListener("change", teamsChanged);
+  away.addEventListener("change", teamsChanged);
+  $("#conditions").addEventListener("input", readWeather);
+  $("#whatif-reset").addEventListener("click", () => {
+    whatIf.out = {};
+    whatIf.qb = {};
+    $('input[name="roof"][value="average"]').checked = true;
+    $('input[name="precip"][value="none"]').checked = true;
+    $("#temp").value = 50;
+    $("#wind").value = 5;
+    readWeather();
+    teamsChanged();
+  });
+  teamsChanged();
+  readWeather();
+
+  // "Change lineups or weather" on a forecast opens the tool on that game.
+  window.adjustGame = (g) => {
+    home.value = g.home;
+    away.value = g.away;
+    $("#neutral").checked = !!g.neutral;
+    teamsChanged();
+    if (g.roof === "dome" || g.roof === "closed") $('input[name="roof"][value="indoor"]').checked = true;
+    readWeather();
+    $("#whatif").open = true;
+    $("#matchup").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    $("#whatif summary").focus({ preventScroll: true });
+  };
+
   let worker = null;
   const status = $("#matchup-status");
-  const out = $("#matchup-result");
   const run = $("#run");
   $("#matchup-form").addEventListener("submit", (e) => {
     e.preventDefault();
@@ -343,13 +530,20 @@ function setupMatchup(wk) {
     status.classList.remove("error");
     if (!worker) worker = new Worker(new URL("./worker.js", import.meta.url), { type: "module" });
     const sims = +$("#sims").value;
+    const scenario = {
+      out: [...(whatIf.out[h] || []), ...(whatIf.out[a] || [])],
+      qb: Object.fromEntries(Object.entries(whatIf.qb).filter(([t]) => t === h || t === a)),
+      weather: whatIf.weather,
+    };
+    const changes = describeChanges(h, a);
+    const label = changes.length ? `Simulating ${int(sims)} games with your changes, and ${int(sims)} without them for comparison…` : `Simulating ${int(sims)} games…`;
     run.disabled = true;
-    status.textContent = `Simulating ${int(sims)} games…`;
+    status.textContent = label;
     const t0 = performance.now();
     worker.onmessage = (msg) => {
       const d = msg.data;
       if (d.progress != null) {
-        status.textContent = `Simulating ${int(sims)} games… ${pct(d.progress)}`;
+        status.textContent = `${label} ${pct(d.progress)}`;
         return;
       }
       run.disabled = false;
@@ -359,22 +553,31 @@ function setupMatchup(wk) {
         return;
       }
       status.textContent = `${int(sims)} games simulated in ${((performance.now() - t0) / 1000).toFixed(1)} seconds.`;
-      renderMatchup(d.result, h, a);
+      renderMatchup(d.result, h, a, d.baseline, changes);
     };
-    worker.postMessage({ home: h, away: a, neutral: $("#neutral").checked, sims, seed: (Math.random() * 1e9) | 0 });
+    worker.postMessage({ home: h, away: a, neutral: $("#neutral").checked, sims, seed: (Math.random() * 1e9) | 0, scenario });
   });
 }
 
-function renderMatchup(r, home, away) {
+function renderMatchup(r, home, away, base, changes) {
   const out = $("#matchup-result");
   const fav = r.homeWin >= 0.5 ? home : away;
   const favP = r.homeWin >= 0.5 ? r.homeWin : 1 - r.homeWin;
+  let wasWin = "";
+  let wasScore = "";
+  if (base) {
+    const bp = fav === home ? base.homeWin : 1 - base.homeWin;
+    const diff = Math.round((favP - bp) * 100);
+    wasWin = `<span class="mr-was">${pct(bp)} with the default lineups and weather (${diff === 0 ? "no change" : `${diff > 0 ? "+" : "−"}${Math.abs(diff)} points`})</span>`;
+    wasScore = `<span class="mr-was">${num(base.awayMean)}–${num(base.homeMean)} by default</span>`;
+  }
   out.innerHTML = `<div>
+      ${changes.length ? `<p class="mr-changes"><b>Your changes:</b> ${changes.map(esc).join("; ")}.</p>` : ""}
       <div class="mr-head">
-        <div class="mr-fig"><b>${pct(favP)}</b><span>${esc(teamName(fav))} win probability</span></div>
-        <div class="mr-fig"><b>${num(r.awayMean)}–${num(r.homeMean)}</b><span>Average score, ${esc(away)}–${esc(home)}</span></div>
+        <div class="mr-fig"><b>${pct(favP)}</b><span>${esc(teamName(fav))} win probability</span>${wasWin}</div>
+        <div class="mr-fig"><b>${num(r.awayMean)}–${num(r.homeMean)}</b><span>Average score, ${esc(away)}–${esc(home)}</span>${wasScore}</div>
       </div>
-      <h4>Final margin</h4><p class="detail-note">${sideBy(home, away, r.marginMean)} on average. Ties in ${pct(r.tie, 1)} of games.</p>
+      <h4>Final margin</h4><p class="detail-note">${sideBy(home, away, r.marginMean)} on average${base ? ` (${sideBy(home, away, base.marginMean)} by default)` : ""}. Ties in ${pct(r.tie, 1)} of games.</p>
     </div>
     <div><h4>Player projections</h4><p class="detail-note">Median and 10th to 90th percentile.</p>${playerTable(r.players, home, away)}</div>`;
   out.firstElementChild.appendChild(marginChart(r, { home, away }));
@@ -389,12 +592,14 @@ async function getJSON(path) {
   return res.json();
 }
 
-const [bt, wk] = await Promise.allSettled([getJSON("data/backtest.json"), getJSON("data/week.json")]);
+const [bt, wk, params] = await Promise.allSettled([getJSON("data/backtest.json"), getJSON("data/week.json"), getJSON("data/params.json")]);
+if (params.status === "fulfilled") PARAMS = params.value;
 if (bt.status === "fulfilled") {
   renderScorecard(bt.value);
   renderCalibration(bt.value.summary.overall.calibration);
   renderSeasons(bt.value);
   renderCoverage(bt.value.summary.overall.coverage);
+  renderInformed(bt.value.summary.informed);
 } else {
   fill("scope").textContent = "The backtest file did not load. Run tools/backtest.mjs to generate it.";
 }

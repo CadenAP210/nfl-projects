@@ -91,18 +91,19 @@ function dot(coef, names, f) {
   return z;
 }
 
-export function passCallProb(P, s, off, def) {
+// `extra` is a shift from a what-if scenario (see applyScenario); without one these are the fitted models.
+export function passCallProb(P, s, off, def, extra = 0) {
   const f = situationFeatures(s);
   const c = P.call;
-  return sigmoid(c.intercept + dot(c.coef, c.features, f) + (c.off[off] || 0) + (c.def[def] || 0));
+  return sigmoid(c.intercept + dot(c.coef, c.features, f) + (c.off[off] || 0) + (c.def[def] || 0) + extra);
 }
 
-export function passOutcomeProbs(P, s, off, def) {
+export function passOutcomeProbs(P, s, off, def, extra = null) {
   const f = situationFeatures(s);
   const m = P.pass;
   const o = m.off[off];
   const d = m.def[def];
-  return softmax(m.classes.map((_, k) => m.intercept[k] + dot(m.coef[k], m.features, f) + (o ? o[k] : 0) + (d ? d[k] : 0)));
+  return softmax(m.classes.map((_, k) => m.intercept[k] + dot(m.coef[k], m.features, f) + (o ? o[k] : 0) + (d ? d[k] : 0) + (extra ? extra[k] : 0)));
 }
 
 export function fourthDownProbs(P, s) {
@@ -111,8 +112,8 @@ export function fourthDownProbs(P, s) {
   return softmax(m.classes.map((_, k) => m.intercept[k] + dot(m.coef[k], m.features, f)));
 }
 
-export function fieldGoalProb(P, yl) {
-  return sigmoid(P.kick.fg.a + P.kick.fg.b * (yl + 18));
+export function fieldGoalProb(P, yl, extra = 0) {
+  return sigmoid(P.kick.fg.a + P.kick.fg.b * (yl + 18) + extra);
 }
 
 // ---------------------------------------------------------------- model wrapper
@@ -132,27 +133,88 @@ export function buildModel(P) {
 
 // Players can be marked out: their usage is shared among the rest of the roster.
 export function withPlayersOut(model, out) {
-  if (!out || !out.size) return model;
+  return applyScenario(model, { out });
+}
+
+// ---------------------------------------------------------------- what-if scenarios
+
+// Weather columns. Mirrors nflsim/adjust.py `weather_features`.
+export function weatherVector(w) {
+  if (w.indoor) return [1, 0, 0, 0, 0];
+  return [0, (w.wind || 0) / 10, Math.max(0, (50 - (w.temp ?? 50)) / 10), w.precip === "rain" ? 1 : 0, w.precip === "snow" ? 1 : 0];
+}
+
+// The quarterback the parameters treat as each team's starter, and the effect of any quarterback.
+export function qbEffect(P, id) {
+  const q = P.adjust?.qb;
+  if (!q) return null;
+  return q.list[id] || q.backup;
+}
+
+// A scenario changes who plays and the conditions:
+//   out:     player ids that miss the game (their targets and carries go to teammates)
+//   qb:      { TEAM: quarterback id, or "backup" } to change a team's starter
+//   weather: { indoor, temp (F), wind (mph), precip: "none" | "rain" | "snow" }, or null for average conditions
+// Effects are differences from the default, so an empty scenario returns the model unchanged.
+export function applyScenario(model, sc = {}) {
+  const P = model.P;
+  const out = new Set(sc.out || []);
+  const qbs = Object.entries(sc.qb || {}).filter(([t, id]) => id && model.rosters[t] && id !== model.rosters[t].qb?.id);
+  const weather = sc.weather && P.adjust?.weather ? sc.weather : null;
+  if (!out.size && !qbs.length && !weather) return model;
+
+  const adj = { call: 0, pass: {}, comp: {}, run: 0, fg: 0, fumble: 1 };
+  const removed = {};
+  for (const t of P.teams) removed[t] = new Set(out);
+  for (const [t, id] of qbs) {
+    const r = model.rosters[t];
+    const from = qbEffect(P, r.qb?.id);
+    const to = qbEffect(P, id);
+    if (from && to) {
+      adj.pass[t] = to.pass.map((v, k) => v - from.pass[k]);
+      adj.comp[t] = to.comp - from.comp;
+    }
+    if (r.qb) removed[t].add(r.qb.id); // the old starter is not playing
+    for (const u of P.teams) if (u !== t) removed[u].add(id); // a quarterback plays for one team
+  }
+  if (weather) {
+    const W = P.adjust.weather;
+    const v = weatherVector(weather);
+    const d = v.map((x, i) => x - W.mean[i]);
+    const lin = (coef) => coef.reduce((a, c, i) => a + c * d[i], 0);
+    adj.call = lin(W.call);
+    adj.run = lin(W.run);
+    const passW = W.pass.map(lin);
+    const compW = lin(W.comp);
+    for (const t of P.teams) {
+      adj.pass[t] = (adj.pass[t] || [0, 0, 0, 0, 0]).map((x, k) => x + passW[k]);
+      adj.comp[t] = (adj.comp[t] || 0) + compW;
+    }
+    adj.fg = W.fg.coef.reduce((a, c, i) => a + c * (v[i] - W.fg.mean[i]), 0);
+    adj.fumble = weather.indoor ? 1 : weather.precip === "rain" ? W.fumble.rain : weather.precip === "snow" ? W.fumble.snow : 1;
+  }
+
   const rosters = {};
   for (const [t, r] of Object.entries(model.rosters)) {
+    const gone = removed[t];
     const norm = (list) => {
-      const keep = list.filter((x) => !out.has(x.id));
+      const keep = list.filter((x) => !gone.has(x.id));
       const tot = keep.reduce((a, x) => a + x.share, 0) || 1;
       return keep.map((x) => ({ ...x, share: x.share / tot }));
     };
     const targets = norm(r.targets);
     const rushes = norm(r.rushes);
-    let acc1 = 0;
-    let acc2 = 0;
-    rosters[t] = {
-      ...r,
-      targets,
-      rushes,
-      targetCum: targets.map((x) => (acc1 += x.share)),
-      rushCum: rushes.map((x) => (acc2 += x.share)),
-    };
+    let a1 = 0;
+    let a2 = 0;
+    const pickQb = qbs.find(([u]) => u === t);
+    let qb = r.qb;
+    if (pickQb) {
+      const id = pickQb[1];
+      qb = id === "backup" ? { id: `backup:${t}`, name: "Backup QB" } : { id, name: P.adjust?.qb?.list[id]?.name || id };
+    }
+    rosters[t] = { ...r, qb, targets, rushes, targetCum: targets.map((x) => (a1 += x.share)), rushCum: rushes.map((x) => (a2 += x.share)) };
   }
-  return { ...model, rosters };
+  return { ...model, rosters, adj };
 }
 
 function pickPlayer(list, cum, u) {
@@ -167,6 +229,9 @@ const XP_TWO_DIFFS = new Set([-2, -5, -10, 1, 5]);
 
 export function simulateGame(model, home, away, opts = {}) {
   const P = model.P;
+  const adj = model.adj || null;
+  const fumble = adj ? Object.fromEntries(Object.entries(P.tables.fumble).map(([k, v]) => [k, v * adj.fumble])) : P.tables.fumble;
+  const xpProb = adj?.fg ? sigmoid(Math.log(P.kick.xp / (1 - P.kick.xp)) + adj.fg) : P.kick.xp;
   const R = opts.rand || rng(opts.seed ?? 1);
   const neutral = !!opts.neutral;
   const playoff = !!opts.playoff;
@@ -317,7 +382,7 @@ export function simulateGame(model, home, away, opts = {}) {
     const goForTwo = !inOT && qtr() === 4 && XP_TWO_DIFFS.has(diff);
     if (goForTwo) {
       if (R() < P.kick.two) score[team] += 2;
-    } else if (R() < P.kick.xp) {
+    } else if (R() < xpProb) {
       score[team] += 1;
     }
     note(scorer ? `Touchdown, ${scorer}` : "Touchdown", { kind: "td" });
@@ -345,7 +410,7 @@ export function simulateGame(model, home, away, opts = {}) {
 
   function fieldGoal() {
     const dist = yl + 18;
-    const made = R() < fieldGoalProb(P, yl);
+    const made = R() < fieldGoalProb(P, yl, adj ? adj.fg : 0);
     teamStat(off, "fga");
     runClock(5);
     if (made) {
@@ -510,12 +575,12 @@ export function simulateGame(model, home, away, opts = {}) {
       return;
     }
 
-    const passing = R() < passCallProb(P, s, off, def);
+    const passing = R() < passCallProb(P, s, off, def, adj ? adj.call : 0);
     teamStat(off, passing ? "dropbacks" : "runs");
     snapDown = down;
     if (down >= 3) teamStat(off, down === 3 ? "thirdAtt" : "fourthAtt");
     if (passing) {
-      const probs = passOutcomeProbs(P, s, off, def);
+      const probs = passOutcomeProbs(P, s, off, def, adj ? adj.pass[off] : null);
       const target = pickPlayer(roster.targets, roster.targetCum, R());
       if (target) {
         // A receiver's catch rate shifts the complete/incomplete split.
@@ -530,7 +595,7 @@ export function simulateGame(model, home, away, opts = {}) {
         const loss = fromQuantiles(yl >= 91 ? P.tables.backedUp.sack : P.tables.sack, R());
         stat(qb, "sacked");
         teamStat(off, "sacks");
-        if (R() < P.tables.fumble.sack) {
+        if (R() < fumble.sack) {
           runClock(playClock("stop_normal"));
           return lostFumble(yl - loss);
         }
@@ -544,7 +609,7 @@ export function simulateGame(model, home, away, opts = {}) {
         stat(qb, "rushAtt");
         stat(qb, "rushYds", Math.min(gain, yl));
         teamStat(off, "rushYds", Math.min(gain, yl));
-        if (R() < P.tables.fumble.run) {
+        if (R() < fumble.run) {
           runClock(playClock("stop_normal"));
           return lostFumble(yl - gain);
         }
@@ -578,7 +643,8 @@ export function simulateGame(model, home, away, opts = {}) {
       }
       // completion
       const y = P.yards.comp;
-      const shift = (y.mean + (y.off[off] || 0) + (y.def[def] || 0) + (isHome ? y.home : 0)) / y.mean;
+      const extraC = adj ? adj.comp[off] || 0 : 0;
+      const shift = (y.mean + (y.off[off] || 0) + (y.def[def] || 0) + (isHome ? y.home : 0) + extraC) / y.mean;
       const d = drawYards(P, "comp", yl, togo, down, R());
       let gain = Math.round(scaledYards(d.y, shift, target ? target.ypr : 1));
       gain = Math.min(gain, yl);
@@ -587,7 +653,7 @@ export function simulateGame(model, home, away, opts = {}) {
       stat(target, "rec");
       stat(target, "recYds", gain);
       teamStat(off, "passYds", gain);
-      if (gain < yl && R() < P.tables.fumble.comp) {
+      if (gain < yl && R() < fumble.comp) {
         runClock(playClock("stop_normal"));
         return lostFumble(yl - gain);
       }
@@ -600,14 +666,14 @@ export function simulateGame(model, home, away, opts = {}) {
     // designed run
     const rusher = pickPlayer(roster.rushes, roster.rushCum, R());
     const y = P.yards.run;
-    const shift = (y.mean + (y.off[off] || 0) + (y.def[def] || 0) + (isHome ? y.home : 0)) / y.mean;
+    const shift = (y.mean + (y.off[off] || 0) + (y.def[def] || 0) + (isHome ? y.home : 0) + (adj ? adj.run : 0)) / y.mean;
     const d = drawYards(P, "run", yl, togo, down, R());
     let gain = Math.round(scaledYards(d.y, shift, rusher ? rusher.ypc : 1));
     gain = Math.min(gain, yl);
     stat(rusher, "rushAtt");
     stat(rusher, "rushYds", gain);
     teamStat(off, "rushYds", gain);
-    if (R() < P.tables.fumble.run) {
+    if (R() < fumble.run) {
       runClock(playClock("stop_normal"));
       return lostFumble(yl - gain);
     }

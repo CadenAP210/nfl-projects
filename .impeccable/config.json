@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "web/index.html"
+        ],
+        "createdAt": "2026-12-14T03:46:29.654Z",
+        "reason": "Segmented control: each inner span has 14px side padding and centers text in a 42px row; the bordered wrapper itself holds no text"
+      }
+    ]
+  }
+}

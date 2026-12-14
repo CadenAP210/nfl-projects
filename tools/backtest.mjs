@@ -9,7 +9,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
-import { buildModel, simulateMany } from "../web/engine.js";
+import { applyScenario, buildModel, simulateMany } from "../web/engine.js";
 import { calibratePace } from "./calibrate.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -39,14 +39,36 @@ export function vegasProb(homeMl, awayMl) {
   return h / (h + a);
 }
 
+// What the game would have looked like had the real starting quarterbacks and the weather been
+// entered in the what-if controls. Only facts known at kickoff are used.
+export function informedScenario(model, info) {
+  if (!info) return null;
+  const qb = {};
+  for (const [team, starter] of Object.entries(info.qb || {})) {
+    if (model.rosters[team] && starter.id !== model.rosters[team].qb?.id) qb[team] = starter.id;
+  }
+  return { qb, weather: info.weather };
+}
+
+const playerRanges = (r) =>
+  r.players.map((p) => ({
+    id: p.id,
+    name: p.name,
+    team: p.team,
+    passYds: [p.passYds.p10, p.passYds.p90],
+    rushYds: [p.rushYds.p10, p.rushYds.p90],
+    recYds: [p.recYds.p10, p.recYds.p90],
+    mean: [p.passYds.mean, p.rushYds.mean, p.recYds.mean],
+  }));
+
 function simulateGames(job) {
   const { model } = loadModel(job.file);
   return job.games.map((g) => {
-    const r = simulateMany(model, g.home_team, g.away_team, job.sims, {
-      seed: hash(g.game_id),
-      neutral: g.location === "Neutral",
-      playoff: g.game_type !== "REG",
-    });
+    const opts = { seed: hash(g.game_id), neutral: g.location === "Neutral", playoff: g.game_type !== "REG" };
+    const r = simulateMany(model, g.home_team, g.away_team, job.sims, opts);
+    const sc = informedScenario(model, job.info?.[g.game_id]);
+    const scModel = sc && model.P.adjust ? applyScenario(model, sc) : null;
+    const ir = scModel && scModel !== model ? simulateMany(scModel, g.home_team, g.away_team, job.sims, opts) : r;
     return {
       id: g.game_id,
       season: g.season,
@@ -64,15 +86,15 @@ function simulateGames(job) {
       vegasWin: vegasProb(g.home_moneyline, g.away_moneyline),
       spread: g.spread_line,
       total: g.total_line,
-      players: r.players.map((p) => ({
-        id: p.id,
-        name: p.name,
-        team: p.team,
-        passYds: [p.passYds.p10, p.passYds.p90],
-        rushYds: [p.rushYds.p10, p.rushYds.p90],
-        recYds: [p.recYds.p10, p.recYds.p90],
-        mean: [p.passYds.mean, p.rushYds.mean, p.recYds.mean],
-      })),
+      players: playerRanges(r),
+      informed: {
+        qbChanged: Object.keys(sc?.qb || {}),
+        weather: sc?.weather || null,
+        simWin: +ir.homeWin.toFixed(4),
+        simMargin: +ir.marginMean.toFixed(2),
+        simTotal: +ir.totalMean.toFixed(2),
+        players: ir === r ? null : playerRanges(ir),
+      },
     };
   });
 }
@@ -167,6 +189,8 @@ async function main() {
   const sims = +(args.sims || 2000);
   const schedule = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "schedule.json"), "utf8"));
   const actuals = JSON.parse(fs.readFileSync(path.join(ROOT, "data", "actuals.json"), "utf8"));
+  const infoFile = path.join(ROOT, "data", "gameinfo.json");
+  const info = fs.existsSync(infoFile) ? JSON.parse(fs.readFileSync(infoFile, "utf8")) : {};
   const played = schedule.filter((g) => g.season >= from && g.home_score != null);
 
   const jobs = new Map();
@@ -174,8 +198,9 @@ async function main() {
     const [s, w] = cutoffFor(schedule, g.season, g.week);
     const file = paramsPath(s, w);
     if (!fs.existsSync(file)) throw new Error(`missing ${file}: run scripts/fit_week.py --backtest ${from}`);
-    if (!jobs.has(file)) jobs.set(file, { file, sims, games: [] });
+    if (!jobs.has(file)) jobs.set(file, { file, sims, games: [], info: {} });
     jobs.get(file).games.push(g);
+    jobs.get(file).info[g.game_id] = info[g.game_id] || null;
   }
   const queue = [...jobs.values()];
   const threads = Math.max(1, Math.min(os.cpus().length - 1, 8));
@@ -208,11 +233,35 @@ async function main() {
     overall: grade(rows, actuals),
     bySeason: Object.fromEntries(seasons.map((s) => [s, grade(rows.filter((r) => r.season === s), actuals)])),
   };
-  const slim = rows.map(({ players, ...r }) => r);
+  // The same games with the real starting quarterbacks and weather filled in.
+  const inf = rows.map((r) => ({ ...r, ...r.informed, players: r.informed.players || r.players }));
+  const qbGames = (list) => list.filter((r) => r.informed.qbChanged.length);
+  const wx = (r) => r.informed.weather && !r.informed.weather.indoor && ((r.informed.weather.wind ?? 0) >= 15 || r.informed.weather.precip !== "none");
+  const pair = (list) => {
+    const ids = new Set(list.map((r) => r.id));
+    return { default: grade(list, actuals), informed: grade(inf.filter((r) => ids.has(r.id)), actuals) };
+  };
+  summary.informed = {
+    all: pair(rows),
+    qbChanged: pair(qbGames(rows)),
+    badWeather: pair(rows.filter(wx)),
+  };
+  const slim = rows.map(({ players, informed, ...r }) => ({
+    ...r,
+    inf: { win: informed.simWin, margin: informed.simMargin, total: informed.simTotal, qb: informed.qbChanged },
+  }));
   const outDir = path.join(ROOT, "web", "data");
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(path.join(outDir, "backtest.json"), JSON.stringify({ summary, games: slim }));
+  const line = (label, g) =>
+    `${label.padEnd(26)} n=${String(g.default.games).padStart(4)}  brier ${g.default.sim.brier.toFixed(4)} -> ${g.informed.sim.brier.toFixed(4)}` +
+    `  acc ${(g.default.sim.accuracy * 100).toFixed(1)} -> ${(g.informed.sim.accuracy * 100).toFixed(1)}` +
+    `  marginMAE ${g.default.spread.simMae.toFixed(2)} -> ${g.informed.spread.simMae.toFixed(2)}` +
+    `  totalMAE ${g.default.totals.simMae.toFixed(2)} -> ${g.informed.totals.simMae.toFixed(2)}  totalBias ${g.default.totals.simBias.toFixed(2)} -> ${g.informed.totals.simBias.toFixed(2)}`;
   console.log(JSON.stringify(summary.overall, null, 2));
+  console.log(line("all games", summary.informed.all));
+  console.log(line("starting QB differed", summary.informed.qbChanged));
+  console.log(line("wind 15+ or rain/snow", summary.informed.badWeather));
 }
 
 if (!isMainThread && workerData?.worker) {

@@ -30,7 +30,7 @@ PBP_COLUMNS = [
     "qb_kneel", "qb_spike", "passer_player_id", "passer_player_name", "rusher_player_id",
     "rusher_player_name", "receiver_player_id", "receiver_player_name", "air_yards",
     "posteam_timeouts_remaining", "defteam_timeouts_remaining", "drive", "play_id", "safety", "out_of_bounds", "incomplete_pass", "timeout", "timeout_team",
-    "aborted_play", "qb_scramble", "kicker_player_id", "kicker_player_name",
+    "aborted_play", "qb_scramble", "kicker_player_id", "kicker_player_name", "roof", "temp", "wind", "weather",
 ]
 
 

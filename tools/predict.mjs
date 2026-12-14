@@ -57,6 +57,7 @@ for (const g of games) {
     homeScore: g.home_score,
     awayScore: g.away_score,
     neutral: g.location === "Neutral",
+    roof: g.roof ?? null,
     homeQb: P.players[g.home_team]?.qb?.name ?? null,
     awayQb: P.players[g.away_team]?.qb?.name ?? null,
     homeWin: +r.homeWin.toFixed(4),
