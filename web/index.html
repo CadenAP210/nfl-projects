@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is an NFL draft pick worth?</title>
+<meta name="description" content="Two value curves for NFL draft picks: what players at each slot produced on the field, and what teams pay for the slot in trades. Plus a trade calculator and a check of 240 real draft-day trades.">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <div class="wrap bar-inner">
+    <a class="brand" href="#top">NFL draft pick value</a>
+    <nav aria-label="Sections">
+      <a href="#curves">The curves</a>
+      <a href="#calc">Trade calculator</a>
+      <a href="#proof">Real trades</a>
+      <a href="#method">How it works</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="intro wrap" id="top">
+    <div class="intro-text">
+      <h1>What is an NFL draft pick worth?</h1>
+      <p class="lede" data-fill="lede">Loading…</p>
+      <p class="intro-actions"><a class="button" href="#calc">Try a trade</a> <a class="text-link" href="https://github.com/CadenAP210/nfl_draft_value">Source on GitHub</a></p>
+    </div>
+    <figure class="scorecard" aria-labelledby="scorecard-title">
+      <figcaption id="scorecard-title">
+        <span class="sc-title">How many of a later pick equal the first overall pick</span>
+        <span class="sc-sub" data-fill="scope">Loading…</span>
+      </figcaption>
+      <table class="sc-table">
+        <thead><tr><th scope="col">Later pick</th><th scope="col"><i class="key key-sim"></i>On the field</th><th scope="col"><i class="key key-vegas"></i>In trades</th></tr></thead>
+        <tbody data-fill="scorecard"></tbody>
+      </table>
+      <p class="sc-note" data-fill="scorecard-note"></p>
+    </figure>
+  </section>
+
+  <section class="band" id="curves" aria-labelledby="curves-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="curves-h">Teams pay too much to move up</h2>
+        <p class="section-lede" data-fill="curves-lede"></p>
+      </div>
+      <figure class="panel">
+        <figcaption>
+          <h3>Value of each pick, with the first pick set to 100</h3>
+          <p data-fill="curves-note"></p>
+        </figcaption>
+        <p class="legend"><span><i class="lk-sim"></i>On the field, with its 95% range</span><span><i class="dot-sim faint"></i>Average at each slot</span><span><i class="lk-vegas"></i>In trades</span></p>
+        <div class="chart" id="curve-chart" role="img"></div>
+        <details class="table-view"><summary>Show the numbers <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="table-scroll" data-fill="curve-table"></div></details>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap section" id="calc" aria-labelledby="calc-h">
+    <div class="section-head">
+      <h2 id="calc-h">Trade calculator</h2>
+      <p class="section-lede">Put picks on each side to see how the trade market would price the deal and what the picks have been worth on the field. A pick in next year's draft is entered by its likely slot.</p>
+    </div>
+    <p class="calc-presets"><span>Try one:</span><span id="presets"></span></p>
+    <div class="trade-grid">
+      <div class="panel side" data-side="0">
+        <h3>Team A gets</h3>
+        <ul class="pick-list"></ul>
+        <button type="button" class="chip add">Add a pick</button>
+      </div>
+      <div class="panel side" data-side="1">
+        <h3>Team B gets</h3>
+        <ul class="pick-list"></ul>
+        <button type="button" class="chip add">Add a pick</button>
+      </div>
+    </div>
+    <div class="panel verdict-panel" aria-live="polite">
+      <div class="verdict-row">
+        <div class="vd"><span class="vd-label"><i class="key key-vegas"></i>In trades</span><span class="vd-val" data-fill="vd-market"></span><span class="balance"><span class="bal-a" data-bal="market-a"></span><span class="bal-b" data-bal="market-b"></span></span><span class="vd-note" data-fill="vd-market-note"></span></div>
+        <div class="vd"><span class="vd-label"><i class="key key-sim"></i>On the field</span><span class="vd-val" data-fill="vd-field"></span><span class="balance"><span class="bal-a sim" data-bal="field-a"></span><span class="bal-b sim" data-bal="field-b"></span></span><span class="vd-note" data-fill="vd-field-note"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="proof" aria-labelledby="proof-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="proof-h">Real draft-day trades</h2>
+        <p class="section-lede" data-fill="proof-lede"></p>
+      </div>
+      <div class="grid-2">
+        <figure class="panel">
+          <figcaption><h3>Biggest wins for trading down</h3></figcaption>
+          <div data-fill="ex-down"></div>
+        </figure>
+        <figure class="panel">
+          <figcaption><h3>Biggest wins for trading up</h3></figcaption>
+          <div data-fill="ex-up"></div>
+        </figure>
+      </div>
+      <p class="after-panel" data-fill="proof-note"></p>
+    </div>
+  </section>
+
+  <section class="wrap section" id="rounds" aria-labelledby="rounds-h">
+    <div class="section-head">
+      <h2 id="rounds-h">What each round tends to bring</h2>
+      <p class="section-lede" data-fill="rounds-lede"></p>
+    </div>
+    <figure class="panel">
+      <div class="table-scroll" data-fill="rounds-table"></div>
+    </figure>
+  </section>
+
+  <section class="band prose" id="method" aria-labelledby="method-h">
+    <div class="wrap">
+      <h2 id="method-h">How it works</h2>
+      <div class="method-grid">
+        <div>
+          <h3>On the field</h3>
+          <p data-fill="method-field"></p>
+          <h3>In trades</h3>
+          <p data-fill="method-market"></p>
+        </div>
+        <div>
+          <h3>Checking real trades</h3>
+          <p data-fill="method-real"></p>
+          <h3>What it leaves out</h3>
+          <ul>
+            <li>Rookie contracts cost more at the top of the draft, so the first picks are an even worse deal than the field curve shows once salary is counted.</li>
+            <li>Approximate value is a rough, position-blind measure; a quarterback and a guard with the same score aren't equally valuable.</li>
+            <li>A team may trade up for one player it rates far above the rest, which a slot average can't see.</li>
+          </ul>
+          <p class="small">Data: <a href="https://github.com/nflverse">nflverse</a> draft picks (with Pro Football Reference approximate value) and trades. For interest only; not betting advice.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <p data-fill="footer">NFL draft pick value</p>
+</footer>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+</body>
+</html>
