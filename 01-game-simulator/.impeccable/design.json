@@ -1,0 +1,430 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-14T02:41:01.259938+00:00",
+  "title": "Design System: NFL game simulator",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Daylight Ground",
+        "canonical": "#f5f6f8",
+        "tonalRamp": [
+          "#22252a",
+          "#373e4e",
+          "#4e596f",
+          "#657390",
+          "#8793ab",
+          "#abb3c4",
+          "#cfd4dd",
+          "#f1f2f4"
+        ]
+      },
+      "panel": {
+        "role": "neutral",
+        "displayName": "Panel White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#5e5e5e",
+          "#7a7a7a",
+          "#999999",
+          "#b8b8b8",
+          "#d6d6d6",
+          "#f2f2f2"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline Rule",
+        "canonical": "#dde2e8",
+        "tonalRamp": [
+          "#22262b",
+          "#36414f",
+          "#4c5d71",
+          "#637892",
+          "#8597ad",
+          "#aab6c5",
+          "#ced5de",
+          "#f1f2f4"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Strong Rule",
+        "canonical": "#c5ccd5",
+        "tonalRamp": [
+          "#23262a",
+          "#38414d",
+          "#4f5c6d",
+          "#67788e",
+          "#8997a9",
+          "#acb6c3",
+          "#d0d5dd",
+          "#f1f2f3"
+        ]
+      },
+      "track": {
+        "role": "neutral",
+        "displayName": "Track Grey",
+        "canonical": "#e6e9ee",
+        "tonalRamp": [
+          "#22252b",
+          "#363f4f",
+          "#4c5a70",
+          "#637592",
+          "#8694ac",
+          "#aab4c5",
+          "#ced4de",
+          "#f1f2f4"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#121820",
+        "tonalRamp": [
+          "#20252d",
+          "#304055",
+          "#445b79",
+          "#58769d",
+          "#7c95b6",
+          "#a4b5cc",
+          "#cbd5e2",
+          "#f0f2f4"
+        ]
+      },
+      "ink-hover": {
+        "role": "neutral",
+        "displayName": "Ink Hover",
+        "canonical": "#2a3440",
+        "tonalRamp": [
+          "#21262b",
+          "#354150",
+          "#4b5d72",
+          "#617894",
+          "#8497ae",
+          "#a9b6c6",
+          "#ced5df",
+          "#f1f2f4"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "#4f5967",
+        "tonalRamp": [
+          "#232629",
+          "#3a414b",
+          "#525c6b",
+          "#6a788b",
+          "#8c97a6",
+          "#aeb6c1",
+          "#d1d5dc",
+          "#f1f2f3"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink 3",
+        "canonical": "#626b77",
+        "tonalRamp": [
+          "#242628",
+          "#3c4149",
+          "#555d67",
+          "#6f7986",
+          "#8f98a3",
+          "#b1b7bf",
+          "#d2d6da",
+          "#f2f2f3"
+        ]
+      },
+      "sim": {
+        "role": "primary",
+        "displayName": "Simulator Blue",
+        "canonical": "#257de0",
+        "tonalRamp": [
+          "#152537",
+          "#113f74",
+          "#175aa5",
+          "#1e75d6",
+          "#4c94e6",
+          "#82b4ed",
+          "#b8d4f5",
+          "#edf2f8"
+        ]
+      },
+      "sim-ink": {
+        "role": "primary",
+        "displayName": "Simulator Ink",
+        "canonical": "#1b64be",
+        "tonalRamp": [
+          "#152437",
+          "#103d74",
+          "#1757a5",
+          "#1e71d6",
+          "#4c91e6",
+          "#82b2ed",
+          "#b8d3f5",
+          "#edf2f8"
+        ]
+      },
+      "sim-wash": {
+        "role": "primary",
+        "displayName": "Simulator Wash",
+        "canonical": "#e8f1fc",
+        "tonalRamp": [
+          "#152438",
+          "#0f3d75",
+          "#1657a7",
+          "#1c71d9",
+          "#4b91e7",
+          "#81b2ef",
+          "#b7d3f6",
+          "#ecf2f8"
+        ]
+      },
+      "sim-select": {
+        "role": "primary",
+        "displayName": "Selection Wash",
+        "canonical": "#cfe2f9",
+        "tonalRamp": [
+          "#142538",
+          "#0f3d76",
+          "#1557a8",
+          "#1b71da",
+          "#4a91e8",
+          "#80b2ef",
+          "#b6d3f6",
+          "#ecf2f8"
+        ]
+      },
+      "vegas": {
+        "role": "secondary",
+        "displayName": "Vegas Orange",
+        "canonical": "#f47230",
+        "tonalRamp": [
+          "#3b2012",
+          "#7e2f07",
+          "#b3430a",
+          "#e8560c",
+          "#f57b3d",
+          "#f8a377",
+          "#fbcab2",
+          "#f9f0eb"
+        ]
+      },
+      "error": {
+        "role": "status",
+        "displayName": "Error Red",
+        "canonical": "#b42318",
+        "tonalRamp": [
+          "#381715",
+          "#751710",
+          "#a62016",
+          "#d82a1d",
+          "#e7564b",
+          "#ee8981",
+          "#f5bbb7",
+          "#f8edec"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page title, once."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel and method sub-headings."
+      },
+      "figure": {
+        "displayName": "Figure",
+        "purpose": "Scorecard values and other figures read as numbers."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose and ledes."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Table and form headers."
+      }
+    },
+    "shadows": [
+      {
+        "name": "scorecard-lift",
+        "value": "0 1px 2px rgba(18, 24, 32, 0.04), 0 8px 24px -12px rgba(18, 24, 32, 0.12)",
+        "purpose": "The report card only."
+      },
+      {
+        "name": "tooltip",
+        "value": "0 4px 14px rgba(18, 24, 32, 0.25)",
+        "purpose": "Floating chart tooltip."
+      },
+      {
+        "name": "marker-halo",
+        "value": "0 0 0 2px #ffffff",
+        "purpose": "Separates the Vegas marker from the blue fill."
+      }
+    ],
+    "motion": [
+      {
+        "name": "hover-fade",
+        "value": "background-color 150ms ease-out",
+        "purpose": "Button hover."
+      },
+      {
+        "name": "chevron-turn",
+        "value": "transform 200ms ease-out",
+        "purpose": "Disclosure chevron rotates 180deg on open."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "none",
+        "purpose": "prefers-reduced-motion removes all transitions and animations."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "md",
+        "value": "980px"
+      },
+      {
+        "name": "sm",
+        "value": "640px"
+      }
+    ],
+    "fonts": [
+      {
+        "family": "Archivo",
+        "src": "web/fonts/archivo-latin.woff2",
+        "weight": "100 900",
+        "stretch": "62% 125%",
+        "condensedStretch": "82%"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Solid ink action, one per view.",
+      "html": "<button class=\"ds-button\">Run a matchup</button>",
+      "css": ":host{--ground:#f5f6f8;--panel:#ffffff;--rule:#dde2e8;--rule-strong:#c5ccd5;--track:#e6e9ee;--ink:#121820;--ink-2:#4f5967;--ink-3:#626b77;--sim:#257de0;--sim-ink:#1b64be;--sim-wash:#e8f1fc;--vegas:#f47230;--radius:6px;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);} .ds-button{display:inline-flex;align-items:center;justify-content:center;font:inherit;font-weight:600;font-size:0.98rem;background:var(--ink);color:#fff;border:0;border-radius:var(--radius);padding:11px 18px;min-height:44px;cursor:pointer;transition:background-color 150ms ease-out;} .ds-button:hover{background:#2a3440;} .ds-button:active{background:#2a3440;} .ds-button:focus-visible{outline:2px solid var(--sim-ink);outline-offset:2px;} .ds-button:disabled{background:var(--ink-3);cursor:progress;}"
+    },
+    {
+      "name": "Scorecard",
+      "kind": "custom",
+      "refersTo": "scorecard",
+      "description": "Signature report card: model against market with honest better/worse styling.",
+      "html": "<figure class=\"ds-sc\"><figcaption><span class=\"ds-sc-title\">Simulator against Vegas</span><span class=\"ds-sc-sub\">All backtest games</span></figcaption><table><thead><tr><th>Measure</th><th><span class=\"ds-key ds-key-sim\"></span>Simulator</th><th><span class=\"ds-key ds-key-vegas\"></span>Vegas</th></tr></thead><tbody><tr><td>Winner picked<small>higher is better</small></td><td class=\"ds-worse\">64.1%</td><td class=\"ds-better\">66.3%</td></tr><tr><td>Brier score<small>lower is better</small></td><td class=\"ds-better\">0.213</td><td class=\"ds-worse\">0.215</td></tr></tbody></table></figure>",
+      "css": ":host{--ground:#f5f6f8;--panel:#ffffff;--rule:#dde2e8;--rule-strong:#c5ccd5;--track:#e6e9ee;--ink:#121820;--ink-2:#4f5967;--ink-3:#626b77;--sim:#257de0;--sim-ink:#1b64be;--sim-wash:#e8f1fc;--vegas:#f47230;--radius:6px;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);} .ds-sc{margin:0;background:var(--panel);border:1px solid var(--rule);border-radius:var(--radius);padding:22px 24px 18px;box-shadow:0 1px 2px rgba(18,24,32,0.04),0 8px 24px -12px rgba(18,24,32,0.12);} .ds-sc figcaption{display:flex;flex-direction:column;gap:2px;margin-bottom:14px;} .ds-sc-title{font-weight:700;font-stretch:82%;font-size:1.35rem;} .ds-sc-sub{color:var(--ink-3);font-size:0.92rem;} .ds-sc table{width:100%;border-collapse:collapse;} .ds-sc th,.ds-sc td{text-align:right;padding:11px 0 11px 12px;border-bottom:1px solid var(--rule);} .ds-sc th:first-child,.ds-sc td:first-child{text-align:left;padding-left:0;} .ds-sc thead th{font-size:0.85rem;font-weight:600;color:var(--ink-2);border-bottom-color:var(--rule-strong);padding-top:0;} .ds-sc tbody td{font-size:1.5rem;font-weight:650;font-stretch:82%;} .ds-sc tbody td:first-child{font-size:0.98rem;font-weight:500;font-stretch:100%;} .ds-sc td small{display:block;color:var(--ink-3);font-size:0.82rem;font-weight:400;} .ds-sc tbody tr:last-child td{border-bottom:0;} .ds-better{color:var(--ink);} .ds-worse{color:var(--ink-3);font-weight:500 !important;} .ds-key{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;} .ds-key-sim{background:var(--sim);} .ds-key-vegas{background:var(--vegas);}"
+    },
+    {
+      "name": "Panel",
+      "kind": "card",
+      "refersTo": "panel",
+      "description": "Flat white ruled container for a chart or table.",
+      "html": "<figure class=\"ds-panel\"><figcaption><h3>Season by season</h3><p>Brier score: 0.25 is a coin flip, lower is better.</p></figcaption><button class=\"ds-toggle\">Show as a table</button></figure>",
+      "css": ":host{--ground:#f5f6f8;--panel:#ffffff;--rule:#dde2e8;--rule-strong:#c5ccd5;--track:#e6e9ee;--ink:#121820;--ink-2:#4f5967;--ink-3:#626b77;--sim:#257de0;--sim-ink:#1b64be;--sim-wash:#e8f1fc;--vegas:#f47230;--radius:6px;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);} .ds-panel{margin:0;border:1px solid var(--rule);border-radius:var(--radius);padding:22px 24px;background:var(--panel);} .ds-panel h3{margin:0;font-size:1.12rem;font-weight:650;font-stretch:82%;line-height:1.12;} .ds-panel p{color:var(--ink-2);font-size:0.93rem;margin:6px 0 14px;} .ds-toggle{font:inherit;font-size:0.9rem;background:none;border:0;padding:0;color:var(--sim-ink);cursor:pointer;} .ds-toggle:hover{text-decoration:underline;} .ds-toggle:focus-visible{outline:2px solid var(--sim-ink);outline-offset:2px;border-radius:3px;} .ds-toggle:active{color:var(--ink);}"
+    },
+    {
+      "name": "Win-Probability Bar",
+      "kind": "custom",
+      "refersTo": "panel",
+      "description": "Blue model fill from the favorite's side with an orange haloed Vegas marker.",
+      "html": "<div class=\"ds-wp\"><span class=\"ds-dog\">38%</span><div class=\"ds-track\"><div class=\"ds-fill\" style=\"width:62%\"></div><div class=\"ds-mid\"></div><div class=\"ds-vegas\" style=\"left:41%\"></div></div><span class=\"ds-fav\">62%</span></div>",
+      "css": ":host{--ground:#f5f6f8;--panel:#ffffff;--rule:#dde2e8;--rule-strong:#c5ccd5;--track:#e6e9ee;--ink:#121820;--ink-2:#4f5967;--ink-3:#626b77;--sim:#257de0;--sim-ink:#1b64be;--sim-wash:#e8f1fc;--vegas:#f47230;--radius:6px;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);} .ds-wp{display:grid;grid-template-columns:2.6rem 1fr 2.6rem;gap:8px;align-items:center;font-size:0.88rem;max-width:320px;} .ds-wp span:last-child{text-align:right;} .ds-track{position:relative;height:12px;background:var(--track);border-radius:6px;} .ds-fill{position:absolute;right:0;top:0;bottom:0;background:var(--sim);border-radius:0 6px 6px 0;} .ds-mid{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--panel);} .ds-vegas{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1.5px;background:var(--vegas);border-radius:2px;box-shadow:0 0 0 2px var(--panel);} .ds-fav{font-weight:600;color:var(--ink);} .ds-dog{font-weight:500;color:var(--ink-3);} .ds-wp:hover .ds-track{background:#dde2e8;} .ds-wp:focus-visible{outline:2px solid var(--sim-ink);} .ds-wp:active .ds-track{background:#dde2e8;}"
+    },
+    {
+      "name": "Pick Label",
+      "kind": "chip",
+      "refersTo": "pick-right",
+      "description": "Graded outcome label on a game row.",
+      "html": "<span class=\"ds-pick ds-right\">Simulator right</span> <span class=\"ds-pick ds-wrong\">Simulator wrong</span>",
+      "css": ":host{--ground:#f5f6f8;--panel:#ffffff;--rule:#dde2e8;--rule-strong:#c5ccd5;--track:#e6e9ee;--ink:#121820;--ink-2:#4f5967;--ink-3:#626b77;--sim:#257de0;--sim-ink:#1b64be;--sim-wash:#e8f1fc;--vegas:#f47230;--radius:6px;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);} .ds-pick{display:inline-block;font-size:0.78rem;font-weight:600;padding:1px 6px;border-radius:4px;} .ds-right{background:var(--sim-wash);color:var(--sim-ink);} .ds-wrong{background:var(--track);color:var(--ink-2);} .ds-pick:hover{filter:brightness(0.98);} .ds-pick:focus-visible{outline:2px solid var(--sim-ink);outline-offset:2px;} .ds-pick:active{filter:brightness(0.96);}"
+    },
+    {
+      "name": "Select",
+      "kind": "input",
+      "refersTo": "select",
+      "description": "Team and option picker in the matchup form.",
+      "html": "<label class=\"ds-label\">Home team<select class=\"ds-select\"><option>KC</option><option>BUF</option></select></label>",
+      "css": ":host{--ground:#f5f6f8;--panel:#ffffff;--rule:#dde2e8;--rule-strong:#c5ccd5;--track:#e6e9ee;--ink:#121820;--ink-2:#4f5967;--ink-3:#626b77;--sim:#257de0;--sim-ink:#1b64be;--sim-wash:#e8f1fc;--vegas:#f47230;--radius:6px;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);} .ds-label{display:inline-flex;flex-direction:column;gap:6px;font-size:0.85rem;font-weight:600;color:var(--ink-2);} .ds-select{font:inherit;font-size:1rem;color:var(--ink);background:var(--panel) url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%234f5967' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\") no-repeat right 12px center;border:1px solid var(--rule-strong);border-radius:var(--radius);padding:9px 34px 9px 12px;min-height:44px;min-width:7.5rem;appearance:none;} .ds-select:hover{border-color:var(--ink-3);} .ds-select:focus-visible{outline:2px solid var(--sim-ink);outline-offset:2px;} .ds-select:active{border-color:var(--ink-2);}"
+    },
+    {
+      "name": "Header Bar",
+      "kind": "nav",
+      "refersTo": "panel",
+      "description": "Sticky white bar with brand and section links.",
+      "html": "<header class=\"ds-bar\"><a class=\"ds-brand\" href=\"#\">NFL game simulator</a><nav><a href=\"#\">Track record</a><a href=\"#\">This week</a><a href=\"#\">Matchup</a></nav></header>",
+      "css": ":host{--ground:#f5f6f8;--panel:#ffffff;--rule:#dde2e8;--rule-strong:#c5ccd5;--track:#e6e9ee;--ink:#121820;--ink-2:#4f5967;--ink-3:#626b77;--sim:#257de0;--sim-ink:#1b64be;--sim-wash:#e8f1fc;--vegas:#f47230;--radius:6px;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);} .ds-bar{display:flex;align-items:center;justify-content:space-between;height:56px;padding:0 24px;background:var(--panel);border-bottom:1px solid var(--rule);gap:24px;} .ds-brand{font-weight:700;font-stretch:82%;font-size:1.1rem;color:var(--ink);text-decoration:none;} .ds-bar nav{display:flex;gap:4px;} .ds-bar nav a{color:var(--ink-2);text-decoration:none;padding:6px 8px;border-radius:var(--radius);font-size:0.95rem;} .ds-bar nav a:hover{background:var(--ground);color:var(--ink);} .ds-bar a:focus-visible{outline:2px solid var(--sim-ink);outline-offset:2px;} .ds-bar nav a:active{background:var(--rule);}"
+    },
+    {
+      "name": "Tooltip",
+      "kind": "custom",
+      "refersTo": "tooltip",
+      "description": "Floating chart readout.",
+      "html": "<div class=\"ds-tip\"><b>60 to 70%</b><br>112 games, home won 66%</div>",
+      "css": ":host{--ground:#f5f6f8;--panel:#ffffff;--rule:#dde2e8;--rule-strong:#c5ccd5;--track:#e6e9ee;--ink:#121820;--ink-2:#4f5967;--ink-3:#626b77;--sim:#257de0;--sim-ink:#1b64be;--sim-wash:#e8f1fc;--vegas:#f47230;--radius:6px;font-family:Archivo,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);} .ds-tip{display:inline-block;background:var(--ink);color:#fff;font-size:0.84rem;line-height:1.4;padding:7px 10px;border-radius:5px;max-width:240px;box-shadow:0 4px 14px rgba(18,24,32,0.25);} .ds-tip b{font-weight:650;} .ds-tip:hover{background:var(--ink);} .ds-tip:focus-visible{outline:2px solid var(--sim-ink);} .ds-tip:active{background:var(--ink);}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Daylight Report Card",
+    "overview": "This is the shared family look for a series of NFL statistics projects, and this simulator is its first member. Each project in the family opens with its own report card: a plain table that grades the model against the market on the same games, including the rows where the market wins. Everything after that (charts, this week's games, tools, method) is evidence for or against that table.\n\nThe world is a light analytics page in daylight: a cool off-white ground, white panels separated by hairline rules, near-black ink, and two signal colors that never change meaning across the family. Blue is the model. Orange is Vegas. One typeface, Archivo, carries everything; it narrows to a semi-condensed bold for headings and figures and stays at normal width for reading. Numerals are tabular everywhere so columns of figures line up without effort.\n\nThe family deliberately departs from the author's other projects, which use a dark workbench look. It also refuses the sportsbook picks grid: no odds-board colors, no team logos, no hype. Teams appear as three-letter abbreviations.",
+    "keyCharacteristics": [
+      "Light cool ground (#f5f6f8) with white panels and 1px rules; depth comes from rules, not shadows.",
+      "Blue #257de0 is the model or simulator, orange #f47230 is Vegas or the market, in every project.",
+      "Archivo variable, semi-condensed (wdth 82) bold for headings and figures, normal width for body.",
+      "Tabular numerals on the root, inherited by every table, chart label and figure.",
+      "Report card first: the first viewport pairs the title with a model-versus-market scorecard.",
+      "Honest comparison: the better value is full ink, the worse value is grey, whichever side it falls on."
+    ],
+    "rules": [
+      {
+        "name": "The Two Signals Rule",
+        "body": "Blue is always the model and orange is always the market, in every project in the family. No other hue encodes data; a third series is drawn in ink or grey.",
+        "section": "colors"
+      },
+      {
+        "name": "The Honest Comparison Rule",
+        "body": "When two values compete, the better one is full ink at the regular weight and the worse one drops to Ink 3 at weight 500, decided per row from the data, never fixed to a side. The simulator does not get the ink when Vegas did better.",
+        "section": "colors"
+      },
+      {
+        "name": "The Narrow Figures Rule",
+        "body": "Headings and numbers that are read as figures use `font-stretch: 82%`; labels and body beside them reset to `font-stretch: 100%`.",
+        "section": "typography"
+      },
+      {
+        "name": "The One Lifted Card Rule",
+        "body": "Only the report card casts an ambient shadow; everything else sits flat on rules.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** use #257de0 for the model and #f47230 for Vegas or the market in every NFL statistics project, and nothing else for data color.",
+      "**Do** open each project with a report card that grades the model against the market on the same games, in the first viewport.",
+      "**Do** style comparisons by the data: better value in Ink (#121820), worse value in Ink 3 (#626b77) at weight 500.",
+      "**Do** set `font-variant-numeric: tabular-nums` on the root and set headings and figures at `font-stretch: 82%`.",
+      "**Do** keep the ground #f5f6f8 with white panels on 1px #dde2e8 rules.",
+      "**Do** pair every chart with a text table behind a \"Show as a table\" disclosure.",
+      "**Do** keep touch targets at 44px minimum for buttons, selects and checkbox labels."
+    ],
+    "donts": [
+      "**Don't** use the dark workbench look of the author's other projects; this family is light.",
+      "**Don't** use team logos, team colors or sportsbook styling; teams are three-letter abbreviations.",
+      "**Don't** render orange as text or a filled area; it is a marker or line.",
+      "**Don't** add a second family or a system display face; Archivo carries every role.",
+      "**Don't** add shadows to panels or cards; the scorecard and tooltip are the only shadowed elements.",
+      "**Don't** pin the ink to the simulator's column; the Vegas value gets the ink when it is better."
+    ]
+  }
+}
