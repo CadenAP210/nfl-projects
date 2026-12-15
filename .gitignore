@@ -1,0 +1,8 @@
+nfl_*/
+data/raw/
+__pycache__/
+*.pyc
+.pytest_cache/
+.impeccable/review/
+.impeccable/hook.cache.json
+.DS_Store
