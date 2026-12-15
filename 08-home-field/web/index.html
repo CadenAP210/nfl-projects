@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is home field worth in the NFL?</title>
+<meta name="description" content="NFL home-field advantage measured every season since 1999 with team strength held fixed: how it shrank, what empty stadiums did, whether some teams really have more of it, and which travel and schedule effects are real.">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <div class="wrap bar-inner">
+    <a class="brand" href="#top">NFL home field</a>
+    <nav aria-label="Sections">
+      <a href="#time">Over time</a>
+      <a href="#teams">By team</a>
+      <a href="#factors">What drives it</a>
+      <a href="#method">How it works</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="intro wrap" id="top">
+    <div class="intro-text">
+      <h1>What is home field worth in the NFL?</h1>
+      <p class="lede" data-fill="lede">Loading…</p>
+      <p class="intro-actions"><a class="button" href="#time">See it over time</a> <a class="text-link" href="https://github.com/CadenAP210/nfl_home_field">Source on GitHub</a></p>
+    </div>
+    <figure class="scorecard" aria-labelledby="scorecard-title">
+      <figcaption id="scorecard-title">
+        <span class="sc-title">Points a home team gains, with team strength held fixed</span>
+        <span class="sc-sub" data-fill="scope">Loading…</span>
+      </figcaption>
+      <table class="sc-table">
+        <thead><tr><th scope="col">Seasons</th><th scope="col"><i class="key key-sim"></i>On the field</th><th scope="col"><i class="key key-vegas"></i>In the spread</th></tr></thead>
+        <tbody data-fill="scorecard"></tbody>
+      </table>
+      <p class="sc-note" data-fill="scorecard-note"></p>
+    </figure>
+  </section>
+
+  <section class="band" id="time" aria-labelledby="time-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="time-h">A shrinking edge</h2>
+        <p class="section-lede" data-fill="time-lede"></p>
+      </div>
+      <figure class="panel">
+        <figcaption>
+          <h3>Home edge by season, in points</h3>
+          <p data-fill="time-note"></p>
+        </figcaption>
+        <p class="legend"><span><i class="lk-sim"></i>On the field, with its likely range</span><span><i class="lk-vegas"></i>Priced into the closing spread</span></p>
+        <div class="chart" id="time-chart" role="img"></div>
+        <details class="table-view"><summary>Show the numbers <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="table-scroll" data-fill="time-table"></div></details>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap section" id="teams" aria-labelledby="teams-h">
+    <div class="section-head">
+      <h2 id="teams-h">Does any team have a special home field?</h2>
+      <p class="section-lede" data-fill="teams-lede"></p>
+    </div>
+    <figure class="panel">
+      <figcaption>
+        <h3 data-fill="teams-title">Home edge by team</h3>
+        <p data-fill="teams-note"></p>
+      </figcaption>
+      <p class="legend"><span><i class="lk-range"></i>Raw estimate and its likely range</span><span><i class="dot-sim"></i>Best estimate after accounting for noise</span><span><i class="dot-vegas"></i>What the spread gives them</span></p>
+      <div class="forest" id="team-forest" role="table" aria-label="Home edge by team"></div>
+    </figure>
+  </section>
+
+  <section class="band" id="factors" aria-labelledby="factors-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="factors-h">What makes the edge bigger or smaller</h2>
+        <p class="section-lede" data-fill="factors-lede"></p>
+      </div>
+      <figure class="panel">
+        <figcaption>
+          <h3>Points added to the home team's margin</h3>
+          <p data-fill="factors-note"></p>
+        </figcaption>
+        <p class="legend"><span><i class="lk-range"></i>Estimate, 95% range</span><span><i class="tick-ink"></i>Each decade on its own</span><span><i class="dot-vegas"></i>Priced into the spread</span></p>
+        <div class="forest stack" id="factor-forest" role="table" aria-label="Effects on the home edge"></div>
+      </figure>
+      <p class="after-panel" data-fill="forecast"></p>
+    </div>
+  </section>
+
+  <section class="wrap section prose" id="method" aria-labelledby="method-h">
+    <h2 id="method-h">How it works</h2>
+    <div class="method-grid">
+      <div>
+        <h3>Holding team strength fixed</h3>
+        <p data-fill="method-model"></p>
+        <h3>Team edges and noise</h3>
+        <p data-fill="method-teams"></p>
+      </div>
+      <div>
+        <h3>The factors</h3>
+        <p data-fill="method-factors"></p>
+        <h3>What it can't separate</h3>
+        <ul>
+          <li>Crowds, travel, familiarity and referees all arrive together; the empty-stadium season of 2020 is the closest thing to an experiment.</li>
+          <li>Stadium locations are city coordinates, and rest days come from the schedule, not from when a team actually travelled.</li>
+          <li>Effects with a few hundred games, like early kickoffs for western teams and Denver's altitude, have wide ranges.</li>
+        </ul>
+        <p class="small">Data: <a href="https://github.com/nflverse/nfldata">nflverse</a> results, closing spreads, rest days and roofs. For interest only; not betting advice.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <p data-fill="footer">NFL home field</p>
+</footer>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+</body>
+</html>
