@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How much of an NFL record is luck?</title>
+<meta name="description" content="Each NFL team's record split into what its scoring earned and what bounced its way, how fast luck vanishes, and whether stripping it out predicts better. Every season since 1999.">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <div class="wrap bar-inner">
+    <a class="brand" href="#top">NFL luck vs skill</a>
+    <nav aria-label="Sections">
+      <a href="#now">This season</a>
+      <a href="#lasts">Does it last?</a>
+      <a href="#history">Luckiest seasons</a>
+      <a href="#method">How it works</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="intro wrap" id="top">
+    <div class="intro-text">
+      <h1>How much of an NFL record is luck?</h1>
+      <p class="lede" data-fill="lede">Loading…</p>
+      <p class="intro-actions"><a class="button" href="#now">See this season</a> <a class="text-link" href="https://github.com/CadenAP210/nfl_luck">Source on GitHub</a></p>
+    </div>
+    <figure class="scorecard" aria-labelledby="scorecard-title">
+      <figcaption id="scorecard-title">
+        <span class="sc-title">Forecasting the second half of each season</span>
+        <span class="sc-sub" data-fill="scope">Loading…</span>
+      </figcaption>
+      <table class="sc-table">
+        <thead><tr><th scope="col">Judging teams by their first half</th><th scope="col">Brier score</th><th scope="col">Winner picked</th></tr></thead>
+        <tbody data-fill="scorecard"></tbody>
+      </table>
+      <p class="sc-note" data-fill="scorecard-note"></p>
+    </figure>
+  </section>
+
+  <section class="band" id="now" aria-labelledby="now-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="now-h" data-fill="now-title">This season</h2>
+        <p class="section-lede" data-fill="now-lede"></p>
+      </div>
+      <figure class="panel">
+        <figcaption>
+          <h3>Wins against luck-free wins</h3>
+          <p>Sorted from luckiest to unluckiest. The gap between the dots is the luck.</p>
+        </figcaption>
+        <p class="legend"><span><i class="sw sw-ink"></i>Actual wins</span><span><i class="sw sw-model"></i>Luck-free wins</span></p>
+        <div class="dumbbell" id="dumbbell" role="table" aria-label="Actual and luck-free wins by team"></div>
+        <details class="table-view"><summary>Show the parts <svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></summary><div class="table-scroll" data-fill="now-table"></div></details>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap section" id="lasts" aria-labelledby="lasts-h">
+    <div class="section-head">
+      <h2 id="lasts-h">Luck doesn't last</h2>
+      <p class="section-lede" data-fill="lasts-lede"></p>
+    </div>
+    <div class="grid-2">
+      <figure class="panel">
+        <figcaption>
+          <h3>Luck one season, change in wins the next</h3>
+          <p data-fill="scatter-note"></p>
+        </figcaption>
+        <div class="chart" id="scatter" role="img"></div>
+      </figure>
+      <figure class="panel">
+        <figcaption>
+          <h3>How much of the spread in records is skill</h3>
+          <p data-fill="eras-note"></p>
+        </figcaption>
+        <div data-fill="eras"></div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band" id="history" aria-labelledby="hist-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="hist-h">The luckiest and unluckiest seasons</h2>
+        <p class="section-lede" data-fill="hist-lede"></p>
+      </div>
+      <div class="grid-2">
+        <figure class="panel"><figcaption><h3>Luckiest</h3></figcaption><div class="table-scroll" data-fill="lucky"></div></figure>
+        <figure class="panel"><figcaption><h3>Unluckiest</h3></figcaption><div class="table-scroll" data-fill="unlucky"></div></figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section prose" id="method" aria-labelledby="method-h">
+    <h2 id="method-h">How it works</h2>
+    <div class="method-grid">
+      <div>
+        <h3>Two kinds of luck</h3>
+        <p data-fill="method-close"></p>
+        <p data-fill="method-fumble"></p>
+        <h3>Skill and noise</h3>
+        <p data-fill="method-spread"></p>
+      </div>
+      <div>
+        <h3>The forecast test</h3>
+        <p data-fill="method-test"></p>
+        <h3>What this calls luck that isn't</h3>
+        <ul>
+          <li>Some teams may be good in close games for real reasons, like a strong kicker or a smart coach late in games. The data says it doesn't carry: close-game luck correlates <span data-fill="close-repeat">about zero</span> from one season to the next.</li>
+          <li>Injuries and schedule strength are not luck here; they show up in the points.</li>
+          <li>Interceptions dropped by defenders, missed field goals and penalty calls are luck too, but aren't measured separately.</li>
+        </ul>
+        <p class="small">Data: <a href="https://github.com/nflverse/nfldata">nflverse</a> results, closing spreads and play-by-play. For interest only; not betting advice.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <p data-fill="footer">NFL luck vs skill</p>
+</footer>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+</body>
+</html>
