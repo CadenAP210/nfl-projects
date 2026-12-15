@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How predictable is NFL play calling?</title>
+<meta name="description" content="How often a model that sees what a defence sees before the snap can guess run or pass, which offences are easiest to read, and whether being predictable costs anything. Every call since 2014.">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <div class="wrap bar-inner">
+    <a class="brand" href="#top">NFL play calling</a>
+    <nav aria-label="Sections">
+      <a href="#guess">Guess the call</a>
+      <a href="#teams">By team</a>
+      <a href="#cost">Does it hurt?</a>
+      <a href="#method">How it works</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="intro wrap" id="top">
+    <div class="intro-text">
+      <h1>How predictable is NFL play calling?</h1>
+      <p class="lede" data-fill="lede">Loading…</p>
+      <p class="intro-actions"><a class="button" href="#guess">Guess a call</a> <a class="text-link" href="https://github.com/CadenAP210/nfl_play_calling">Source on GitHub</a></p>
+    </div>
+    <figure class="scorecard" aria-labelledby="scorecard-title">
+      <figcaption id="scorecard-title">
+        <span class="sc-title">Guessing run or pass before the snap</span>
+        <span class="sc-sub" data-fill="scope">Loading…</span>
+      </figcaption>
+      <table class="sc-table">
+        <thead><tr><th scope="col">What the guesser knows</th><th scope="col">Guessed right</th></tr></thead>
+        <tbody data-fill="scorecard"></tbody>
+      </table>
+      <p class="sc-note" data-fill="scorecard-note"></p>
+    </figure>
+  </section>
+
+  <section class="band" id="guess" aria-labelledby="guess-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="guess-h">What would they call?</h2>
+        <p class="section-lede" data-fill="guess-lede"></p>
+      </div>
+      <div class="guess-grid">
+        <form class="panel controls" id="guess-form" aria-label="Situation">
+          <div class="field">
+            <span class="field-label" id="down-h">Down</span>
+            <div class="seg" role="radiogroup" aria-labelledby="down-h" id="down-pick"></div>
+          </div>
+          <div class="field">
+            <span class="field-label" id="dist-h">Yards to go</span>
+            <div class="seg" role="radiogroup" aria-labelledby="dist-h" id="dist-pick"></div>
+          </div>
+          <div class="field-row">
+            <label class="field">Ball on<select id="field-pick"></select></label>
+            <label class="field">Score<select id="score-pick"></select></label>
+          </div>
+          <label class="field">Clock<select id="clock-pick"></select></label>
+        </form>
+        <figure class="panel answer" aria-live="polite">
+          <figcaption><h3 data-fill="answer-title">Chance it's a pass</h3></figcaption>
+          <div class="answer-row">
+            <div class="ans"><span class="ans-label">Lined up in shotgun</span><span class="ans-val" data-fill="ans-gun"></span><span class="meter"><span data-meter="gun"></span></span></div>
+            <div class="ans"><span class="ans-label">Under centre</span><span class="ans-val" data-fill="ans-center"></span><span class="meter"><span data-meter="center"></span></span></div>
+          </div>
+          <p class="panel-note" data-fill="ans-note"></p>
+          <h4 class="sub-h" data-fill="curve-title">By yards to go</h4>
+          <p class="legend"><span><i class="lk-sim"></i>Shotgun</span><span><i class="lk-ink"></i>Under centre</span></p>
+          <div class="chart" id="curve" role="img"></div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="teams" aria-labelledby="teams-h">
+    <div class="section-head">
+      <h2 id="teams-h" data-fill="teams-title">Easiest and hardest offences to read</h2>
+      <p class="section-lede" data-fill="teams-lede"></p>
+    </div>
+    <figure class="panel">
+      <figcaption>
+        <h3>Share of calls guessed right</h3>
+        <p data-fill="teams-note"></p>
+      </figcaption>
+      <p class="legend"><span><i class="dot-ink"></i>From the situation alone</span><span><i class="dot-sim"></i>Adding the formation</span></p>
+      <div class="forest" id="team-forest" role="table" aria-label="Share of each offence's calls guessed right"></div>
+    </figure>
+  </section>
+
+  <section class="band" id="cost" aria-labelledby="cost-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="cost-h">Does being predictable hurt?</h2>
+        <p class="section-lede" data-fill="cost-lede"></p>
+      </div>
+      <div class="grid-2">
+        <figure class="panel">
+          <figcaption>
+            <h3>Predictability against offence, by team-season</h3>
+            <p data-fill="scatter-note"></p>
+          </figcaption>
+          <div class="chart" id="scatter" role="img"></div>
+        </figure>
+        <figure class="panel">
+          <figcaption>
+            <h3>Points per call, by how expected a pass was</h3>
+            <p data-fill="surprise-note"></p>
+          </figcaption>
+          <p class="legend"><span><i class="lk-sim"></i>Passes</span><span><i class="lk-ink"></i>Runs</span></p>
+          <div class="chart" id="surprise" role="img"></div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section prose" id="method" aria-labelledby="method-h">
+    <h2 id="method-h">How it works</h2>
+    <div class="method-grid">
+      <div>
+        <h3>The guesser</h3>
+        <p data-fill="method-model"></p>
+        <h3>The test</h3>
+        <p data-fill="method-test"></p>
+      </div>
+      <div>
+        <h3>Measuring the cost</h3>
+        <p data-fill="method-cost"></p>
+        <h3>What it doesn't see</h3>
+        <ul>
+          <li>Personnel groupings, motion and where receivers line up, which defences also read before the snap. With them the guesser would do better.</li>
+          <li>Run-pass options are scored as whatever the quarterback did, so some "runs" were passes the defence took away, and the reverse.</li>
+          <li>A defence that guesses right still has to stop the play; the guesser doesn't change what happened.</li>
+        </ul>
+        <p class="small">Data: <a href="https://github.com/nflverse/nflverse-data">nflverse</a> play-by-play. For interest only; not betting advice.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <p data-fill="footer">NFL play calling</p>
+</footer>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+</body>
+</html>
