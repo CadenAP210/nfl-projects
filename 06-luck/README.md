@@ -2,7 +2,7 @@
 
 This splits each NFL team's record into what its scoring earned and what bounced its way. It measures how fast that luck disappears, and tests whether removing it predicts games better. Every season since 1999 is covered.
 
-**Live page:** https://cadenap210.github.io/nfl_luck/
+**Live page:** https://cadenap210.github.io/nfl-projects/06-luck/web/
 
 ## Findings
 

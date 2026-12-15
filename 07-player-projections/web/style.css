@@ -55,6 +55,10 @@ p { margin: 0 0 1em; }
 .bar { background: var(--panel); border-bottom: 1px solid var(--rule); position: sticky; top: 0; z-index: 5; }
 .bar-inner { display: flex; align-items: center; justify-content: space-between; height: 56px; gap: 24px; }
 .brand { font-weight: 700; font-stretch: var(--cond); font-size: 1.1rem; color: var(--ink); text-decoration: none; }
+.crumbs { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.crumb { color: var(--ink-2); text-decoration: none; font-size: 0.95rem; white-space: nowrap; }
+.crumb:hover { color: var(--ink); text-decoration: underline; }
+.crumb-sep { color: var(--rule-strong, var(--ink-2)); }
 .bar nav { display: flex; gap: 4px; overflow-x: auto; }
 .bar nav a { color: var(--ink-2); text-decoration: none; padding: 6px 8px; border-radius: var(--radius); white-space: nowrap; font-size: 0.95rem; }
 .bar nav a:hover { background: var(--ground); color: var(--ink); }

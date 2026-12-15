@@ -2,7 +2,7 @@
 
 These are next-game projections for every active NFL quarterback, running back, receiver and tight end. Each comes with the range it lands in 80% of the time, and both the projections and the ranges are tested on every game since 2019.
 
-**Live page:** https://cadenap210.github.io/nfl_player_projections/
+**Live page:** https://cadenap210.github.io/nfl-projects/07-player-projections/web/
 
 ## The test
 

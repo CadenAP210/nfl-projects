@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFL statistics projects</title>
+<meta name="description" content="Ten NFL models and studies built on nflverse data, each tested on games it never saw and graded against the closing Vegas line or nflfastR.">
+<link rel="preload" href="shared/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="shared/hub.css">
+</head>
+<body>
+<a class="skip" href="#projects">Skip to the projects</a>
+<header class="bar">
+  <div class="wrap bar-inner">
+    <span class="brand">NFL projects</span>
+    <a class="bar-link" href="https://github.com/CadenAP210/nfl-projects">Source on GitHub</a>
+  </div>
+</header>
+
+<main>
+  <section class="intro wrap">
+    <h1>Ten ways to measure NFL football</h1>
+    <p class="lede">Models and studies built on free <a href="https://github.com/nflverse">nflverse</a> play-by-play and schedules. Each one is tested on games it never saw, and most are graded against the closing Vegas line or nflfastR, the standard public model. Every page runs in your browser.</p>
+    <ul class="keys" aria-label="Colour key">
+      <li><span class="sw sw-model" aria-hidden="true"></span>This project's model</li>
+      <li><span class="sw sw-vegas" aria-hidden="true"></span>Vegas closing line</li>
+      <li><span class="sw sw-ref" aria-hidden="true"></span>Other yardstick</li>
+    </ul>
+  </section>
+
+  <section class="wrap" id="projects" aria-labelledby="projects-title">
+    <h2 class="visually-hidden" id="projects-title">Projects</h2>
+    <ol class="projects">
+      <li class="project">
+        <span class="num" aria-hidden="true">01</span>
+        <div class="what">
+          <h3><a href="01-game-simulator/web/">Game simulator</a></h3>
+          <p>Simulates every snap, from the coin toss to the last kneel-down, to forecast scores, winners and player stat lines. Includes a matchup tool.</p>
+        </div>
+        <div class="fig">
+          <p class="fig-main"><span class="sw sw-model" aria-hidden="true"></span><strong>63.6%</strong> winners picked</p>
+          <p class="fig-ref"><span class="sw sw-vegas" aria-hidden="true"></span>Vegas 68.0%, over 1,061 games since 2023</p>
+        </div>
+      </li>
+      <li class="project">
+        <span class="num" aria-hidden="true">02</span>
+        <div class="what">
+          <h3><a href="02-elo/web/">Elo ratings</a></h3>
+          <p>One rating per team, updated after every game since 1999 and adjusted for who starts at quarterback.</p>
+        </div>
+        <div class="fig">
+          <p class="fig-main"><span class="sw sw-model" aria-hidden="true"></span><strong>65.6%</strong> winners picked</p>
+          <p class="fig-ref"><span class="sw sw-vegas" aria-hidden="true"></span>Vegas 66.6%, over 2,956 games since 2016</p>
+        </div>
+      </li>
+      <li class="project">
+        <span class="num" aria-hidden="true">03</span>
+        <div class="what">
+          <h3><a href="03-win-probability/web/">Win probability</a></h3>
+          <p>Expected points and win probability for any game state, with a calculator and play-by-play charts for every recent game.</p>
+        </div>
+        <div class="fig">
+          <p class="fig-main"><span class="sw sw-model" aria-hidden="true"></span><strong>0.150</strong> Brier score, lower is better</p>
+          <p class="fig-ref"><span class="sw sw-ref" aria-hidden="true"></span>nflfastR 0.149, on 154,083 snaps since 2023</p>
+        </div>
+      </li>
+      <li class="project">
+        <span class="num" aria-hidden="true">04</span>
+        <div class="what">
+          <h3><a href="04-fourth-down/web/">Fourth-down bot</a></h3>
+          <p>Go for it, kick or punt: the choice with the best chance of winning, and a grade for every NFL fourth down since 2016.</p>
+        </div>
+        <div class="fig">
+          <p class="fig-main"><strong>47%</strong> of clear go-for-it calls made</p>
+          <p class="fig-ref">Up from 32% in 2016 to 58% in 2025</p>
+        </div>
+      </li>
+      <li class="project">
+        <span class="num" aria-hidden="true">05</span>
+        <div class="what">
+          <h3><a href="05-qb-rankings/web/">Quarterback rankings</a></h3>
+          <p>EPA per dropback, adjusted for the defences faced and pulled toward each quarterback's history, with an honest range.</p>
+        </div>
+        <div class="fig">
+          <p class="fig-main"><span class="sw sw-model" aria-hidden="true"></span><strong>0.063</strong> typical miss on the second half</p>
+          <p class="fig-ref"><span class="sw sw-ref" aria-hidden="true"></span>Passer rating 0.074, on 346 seasons since 2017</p>
+        </div>
+      </li>
+      <li class="project">
+        <span class="num" aria-hidden="true">06</span>
+        <div class="what">
+          <h3><a href="06-luck/web/">Luck vs skill</a></h3>
+          <p>How much of a team's record came from close games and loose fumbles, how fast that luck fades, and what removing it does to forecasts.</p>
+        </div>
+        <div class="fig">
+          <p class="fig-main"><strong>About a third</strong> of the spread in records is luck</p>
+          <p class="fig-ref">Luck one year reverses almost fully the next</p>
+        </div>
+      </li>
+      <li class="project">
+        <span class="num" aria-hidden="true">07</span>
+        <div class="what">
+          <h3><a href="07-player-projections/web/">Player projections</a></h3>
+          <p>Next-game yards, catches and touchdowns for every quarterback, back and receiver, each with the range it lands in 80% of the time.</p>
+        </div>
+        <div class="fig">
+          <p class="fig-main"><span class="sw sw-model" aria-hidden="true"></span><strong>78–80%</strong> of results inside the 80% range</p>
+          <p class="fig-ref"><span class="sw sw-ref" aria-hidden="true"></span>Misses 5–7% smaller than the season average</p>
+        </div>
+      </li>
+      <li class="project">
+        <span class="num" aria-hidden="true">08</span>
+        <div class="what">
+          <h3><a href="08-home-field/web/">Home-field advantage</a></h3>
+          <p>What playing at home is worth each season with team strength held fixed, which travel effects are real, and whether any team has more of it.</p>
+        </div>
+        <div class="fig">
+          <p class="fig-main"><strong>2.0 points</strong> a game since 2021</p>
+          <p class="fig-ref">Down from 2.6 before 2010, and near zero in 2020</p>
+        </div>
+      </li>
+      <li class="project">
+        <span class="num" aria-hidden="true">09</span>
+        <div class="what">
+          <h3><a href="09-play-calling/web/">Play-calling predictability</a></h3>
+          <p>How often run or pass can be guessed from what a defence sees before the snap, which offences are easiest to read, and whether it costs them.</p>
+        </div>
+        <div class="fig">
+          <p class="fig-main"><span class="sw sw-model" aria-hidden="true"></span><strong>74.7%</strong> of calls guessed right</p>
+          <p class="fig-ref"><span class="sw sw-ref" aria-hidden="true"></span>Always guessing pass gets 61.1%</p>
+        </div>
+      </li>
+      <li class="project">
+        <span class="num" aria-hidden="true">10</span>
+        <div class="what">
+          <h3><a href="10-draft-value/web/">Draft pick value</a></h3>
+          <p>What each draft slot produces on the field against what teams pay for it in trades, with a trade calculator.</p>
+        </div>
+        <div class="fig">
+          <p class="fig-main"><strong>1.39×</strong> the value went to the team trading down</p>
+          <p class="fig-ref">Across 240 draft-day trades</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <p>Data from <a href="https://github.com/nflverse">nflverse</a>. These pages measure forecast accuracy; they are not betting advice.</p>
+</footer>
+</body>
+</html>

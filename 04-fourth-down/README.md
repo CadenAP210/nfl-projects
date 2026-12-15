@@ -2,11 +2,11 @@
 
 Go for it, kick, or punt? For any fourth down, this works out the offence's chance of winning after each choice and picks the highest. It then grades every NFL fourth down since 2016 against that call.
 
-**Live page:** https://cadenap210.github.io/nfl_fourth_down/
+**Live page:** https://cadenap210.github.io/nfl-projects/04-fourth-down/web/
 
 ## How it decides
 
-Each option becomes a set of possible next situations with a chance on each. The win probability model from [nfl_win_probability](https://github.com/CadenAP210/nfl_win_probability) rates every one, and when the other team gets the ball the situation is flipped and rated from its side.
+Each option becomes a set of possible next situations with a chance on each. The win probability model from [nfl_win_probability](https://github.com/CadenAP210/nfl-projects/tree/main/03-win-probability) rates every one, and when the other team gets the ball the situation is flipped and rated from its side.
 
 - **Go for it:** a logistic model gives the chance of converting from the distance and field position. Where the play ends, whether it converts or fails, comes from the yards gained on third and fourth downs at that distance, 2010–2022. A touchdown counts as 7 points and a kickoff.
 - **Field goal:** a curve in kick distance fitted on 2015–2022 attempts. A make adds 3 points and a kickoff. A miss gives the other team the ball at the spot of the kick, or its own 20.

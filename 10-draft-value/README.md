@@ -2,7 +2,7 @@
 
 This builds two value curves for NFL draft picks: what players at each slot have produced on the field, and what teams pay for each slot in trades. It checks them against 240 real draft-day trades and includes a trade calculator.
 
-**Live page:** https://cadenap210.github.io/nfl_draft_value/
+**Live page:** https://cadenap210.github.io/nfl-projects/10-draft-value/web/
 
 ## Findings
 

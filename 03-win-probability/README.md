@@ -2,9 +2,9 @@
 
 Expected points and win probability models trained from scratch on NFL play-by-play since 1999, graded on held-out seasons against [nflfastR](https://github.com/nflverse/nflfastR), the standard public model. The page has a game-state calculator and play-by-play win probability charts for every game of the last two seasons; both models run in the browser.
 
-Third in a family of NFL statistics projects, after [nfl_game_simulator](https://github.com/CadenAP210/nfl_game_simulator) and [nfl_elo](https://github.com/CadenAP210/nfl_elo).
+Third in a family of NFL statistics projects, after [nfl_game_simulator](https://github.com/CadenAP210/nfl-projects/tree/main/01-game-simulator) and [nfl_elo](https://github.com/CadenAP210/nfl-projects/tree/main/02-elo).
 
-**Live page:** https://cadenap210.github.io/nfl_win_probability/
+**Live page:** https://cadenap210.github.io/nfl-projects/03-win-probability/web/
 
 ## Results
 

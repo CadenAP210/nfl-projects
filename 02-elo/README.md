@@ -2,9 +2,9 @@
 
 Elo power ratings for every NFL team, run over every game since 1999, with an adjustment for who starts at quarterback. The settings were tuned on 2002–2015 only, so every game from 2016 on is graded as a true forecast against the closing Vegas lines.
 
-Part of a family of NFL statistics projects; the first is [nfl_game_simulator](https://github.com/CadenAP210/nfl_game_simulator), a play-by-play simulator. This one is the simplest model that works: one number per team, updated after each game.
+Part of a family of NFL statistics projects; the first is [nfl_game_simulator](https://github.com/CadenAP210/nfl-projects/tree/main/01-game-simulator), a play-by-play simulator. This one is the simplest model that works: one number per team, updated after each game.
 
-**Live page:** https://cadenap210.github.io/nfl_elo/
+**Live page:** https://cadenap210.github.io/nfl-projects/02-elo/web/
 
 ## Results (2016 through week 14 of 2026, 2,956 games)
 

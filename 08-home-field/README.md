@@ -2,7 +2,7 @@
 
 This measures NFL home-field advantage in every season since 1999, with both teams' strength held fixed. It asks how the edge has changed, what empty stadiums did to it, whether some teams really have more of it, and which travel and schedule effects are real. Each figure sits beside what the closing point spread priced in.
 
-**Live page:** https://cadenap210.github.io/nfl_home_field/
+**Live page:** https://cadenap210.github.io/nfl-projects/08-home-field/web/
 
 ## Findings
 

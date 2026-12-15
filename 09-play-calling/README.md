@@ -2,7 +2,7 @@
 
 This measures how often a model that sees what a defence sees before the snap can guess run or pass. It also shows which offences are easiest to read and whether being predictable costs them anything. It covers every call from 2014 through week 14 of 2026.
 
-**Live page:** https://cadenap210.github.io/nfl_play_calling/
+**Live page:** https://cadenap210.github.io/nfl-projects/09-play-calling/web/
 
 ## Guessing the call
 

@@ -2,7 +2,7 @@
 
 A few hundred dropbacks is a small sample. This rates every NFL quarterback on EPA per dropback, adjusted for the defences he faced. Each rating is pulled toward what his history says, by as much as the sample size warrants, and comes with an honest range. It is tested on a simple question: from the first half of a season, how well does it predict each quarterback's second half?
 
-**Live page:** https://cadenap210.github.io/nfl_qb_rankings/
+**Live page:** https://cadenap210.github.io/nfl-projects/05-qb-rankings/web/
 
 ## The test
 
