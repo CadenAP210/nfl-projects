@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NFL player projections, with honest ranges</title>
+<meta name="description" content="Next week's passing, rushing and receiving projections for every active NFL quarterback, running back, receiver and tight end, each with an 80% range, tested on every game since 2019.">
+<link rel="preload" href="fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <div class="wrap bar-inner">
+    <a class="brand" href="#top">NFL player projections</a>
+    <nav aria-label="Sections">
+      <a href="#week">Next week</a>
+      <a href="#player">One player</a>
+      <a href="#ranges">Are the ranges honest?</a>
+      <a href="#method">How it works</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="intro wrap" id="top">
+    <div class="intro-text">
+      <h1>Player projections, with honest ranges</h1>
+      <p class="lede" data-fill="lede">Loading…</p>
+      <p class="intro-actions"><a class="button" href="#week">See next week</a> <a class="text-link" href="https://github.com/CadenAP210/nfl_player_projections">Source on GitHub</a></p>
+    </div>
+    <figure class="scorecard" aria-labelledby="scorecard-title">
+      <figcaption id="scorecard-title">
+        <span class="sc-title">Projecting each player's next game</span>
+        <span class="sc-sub" data-fill="scope">Loading…</span>
+      </figcaption>
+      <table class="sc-table">
+        <thead><tr><th scope="col">Stat</th><th scope="col"><span class="key key-sim" aria-hidden="true"></span>Model</th><th scope="col">Season average</th><th scope="col">80% range caught</th></tr></thead>
+        <tbody data-fill="scorecard"></tbody>
+      </table>
+      <p class="sc-note" data-fill="scorecard-note"></p>
+    </figure>
+  </section>
+
+  <section class="band" id="week" aria-labelledby="week-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="week-h" data-fill="week-title">Next week</h2>
+        <p class="section-lede">Each bar is the range a player's result falls in 80% of the time; the dot is the median. Projections assume the player is active and in his usual role.</p>
+      </div>
+      <div class="controls">
+        <div class="field">
+          <span class="field-label" id="stat-h">Stat</span>
+          <div class="seg seg-wrap" role="radiogroup" aria-labelledby="stat-h" id="stat-pick"></div>
+        </div>
+        <label class="inline-select">Position <select id="pos-pick"></select></label>
+        <label class="inline-select">Team <select id="team-pick"></select></label>
+      </div>
+      <div class="forest" id="week-table" role="table" aria-label="Projections"></div>
+      <p class="panel-note" data-fill="week-note"></p>
+    </div>
+  </section>
+
+  <section class="wrap section" id="player" aria-labelledby="player-h">
+    <div class="section-head">
+      <h2 id="player-h" data-fill="player-title">One player</h2>
+      <p class="section-lede" data-fill="player-lede">Pick a row above, or choose here. Each chart shows this season's games: the projection going into the game and its 80% range, then what happened.</p>
+    </div>
+    <label class="inline-select">Player <select id="player-pick"></select></label>
+    <div class="grid-3" id="player-charts"></div>
+    <p class="legend"><span><i class="sw sw-band"></i>80% range going in</span><span><i class="sw sw-model"></i>Projected average</span><span><i class="sw sw-ink"></i>Actual</span></p>
+  </section>
+
+  <section class="band" id="ranges" aria-labelledby="ranges-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="ranges-h">Are the ranges honest?</h2>
+        <p class="section-lede" data-fill="ranges-lede"></p>
+      </div>
+      <div class="grid-3" id="calib"></div>
+    </div>
+  </section>
+
+  <section class="wrap section prose" id="method" aria-labelledby="method-h">
+    <h2 id="method-h">How it works</h2>
+    <div class="method-grid">
+      <div>
+        <h3>The projection</h3>
+        <p>For each stat, a player's projected average is a weighted average of his past games: recent games count most, and last season counts less than this one. A few games at his position's average are mixed in, which matters for players with little history. That is multiplied by a factor for how much the opposing defence has allowed to his position, compared with the league.</p>
+        <p data-fill="method-params"></p>
+        <h3>The range</h3>
+        <p>For yards and receptions, the range comes from how far actual results landed from projections of the same size in 2012 to 2018: a 60-yard projection and a 15-yard projection miss in different ways. Touchdowns are counts, so their range and the chance of scoring use a Poisson distribution around the projected average.</p>
+      </div>
+      <div>
+        <h3>The test</h3>
+        <p data-fill="method-test"></p>
+        <h3>What it doesn't know</h3>
+        <ul>
+          <li>Injuries, inactive lists and snap counts: a player who leaves early still counts as a played game.</li>
+          <li>Role changes, trades and depth chart moves until they show up in the box scores.</li>
+          <li>Game script, weather and the betting total, which shape volume.</li>
+        </ul>
+        <p class="small">Data: <a href="https://github.com/nflverse/nflverse-data">nflverse</a> weekly player stats and schedules. For interest only; not betting advice.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot wrap">
+  <p data-fill="footer">NFL player projections</p>
+</footer>
+<div class="tip" id="tip" role="tooltip" hidden></div>
+</body>
+</html>
